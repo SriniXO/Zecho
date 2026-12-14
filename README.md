@@ -137,19 +137,39 @@ QDRANT_URL=http://localhost:6333
 
 ## Build the Data and Index
 
-Run from `backend/`. PDFs and generated files are git-ignored, so each person builds them once:
+Run from `backend/`. PDFs and generated files are git-ignored, so each person builds them once. One command
+does every step and skips the ones already done, so it is safe to rerun after a crash or a pull:
 
 ```bash
-python -m scripts.download_data           # FinanceBench questions + the 84 filings they use (~166 MB)
-python -m scripts.parse_pdfs              # page text -> data/processed/
-python -m scripts.check_evidence_pages    # check evidence pages line up with parsed pages
-python -m scripts.chunk_docs              # fixed 800/100 chunks (add --kind section [--prefix] for rows 5-6)
-python -m scripts.embed_chunks --verify 5 # check cached vectors (embed on Kaggle with notebooks/embed_chunks_colab.ipynb, or --embed on CPU overnight)
 docker compose up -d qdrant               # from the repo root
-python -m scripts.build_index --recreate  # load chunks + vectors into Qdrant
+python -m scripts.build_all --status      # what is built and what is missing (changes nothing)
+python -m scripts.build_all               # build what is missing
 ```
 
-Embedding the corpus on a laptop CPU takes about 8.6 hours; on a free Kaggle T4 GPU it takes 39 minutes. The vectors are cached, so unchanged chunks are never embedded again.
+| Step | What | Skipped when |
+|---|---|---|
+| 1 | FinanceBench files + the 84 filings (~166 MB) | the files are there |
+| 2 | Page text -> `data/processed/pages/` | the filing is parsed |
+| 3 | Tables -> `data/processed/tables/` (~2 h on CPU) | the filing is extracted |
+| 4 | Chunk files: `fixed_800_100` (rows 1-4), `section_800_100` (row 5), `section_800_100_prefix` (row 6) | the file exists |
+| 5 | bge-m3 vector for every chunk text | every text is in the cache |
+| 6 | One Qdrant collection per chunk file | the point count is right **and** sampled stored vectors equal the cache |
+
+Step 5 does not embed on a laptop by default: the corpus takes ~8.6 h on CPU but ~40-75 min on a free Kaggle T4.
+When vectors are missing, the command writes only the missing texts to `data/processed/chunks/to_embed.jsonl`
+and stops (exit code 2). Upload that file to `backend/notebooks/embed_chunks_colab.ipynb` on Kaggle or Colab,
+put the `shard_colab_*.npz` it makes in `data/processed/embeddings/BAAI__bge-m3/` (or get the shards from a
+teammate), and run the command again. `--cpu-embed` embeds on this machine instead. Vectors are cached by text,
+so unchanged chunks are never embedded again.
+
+Step 6 checks stored vectors, not just counts, because Qdrant storage on a Windows bind-mounted folder came
+back from every restart with all vectors set to zero (search then returns random pages with no error).
+`docker-compose.yml` now uses a Docker named volume, which keeps them.
+
+Single steps, if needed: `scripts.download_data`, `parse_pdfs`, `extract_tables [--workers 2]`,
+`chunk_docs [--kind section] [--prefix]`, `embed_chunks [--verify 5] [--export]`, `build_index --chunks NAME --recreate`,
+and `check_evidence_pages` / `check_table_pages` to check evidence pages against the parsed text and tables.
+`python -m scripts.build_all --only fixed_800_100` builds one chunking.
 
 ## Running Locally
 
