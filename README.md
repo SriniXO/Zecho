@@ -132,7 +132,7 @@ QDRANT_URL=http://localhost:6333
 # HF_HOME=D:/hf_cache
 
 # Optional: retrieval + LLM settings /ask uses by default (a name in backend/eval/configs/)
-# ASK_CONFIG=04_hybrid_rerank_filter
+# ASK_CONFIG=08_fast_dense_filter   (default; 06_contextual_prefix = reranked, ~45 s a question on CPU)
 ```
 
 ## Build the Data and Index
