@@ -5,7 +5,12 @@ services:
       - "6333:6333"   # REST + dashboard at http://localhost:6333/dashboard
       - "6334:6334"   # gRPC
     volumes:
-      - ${QDRANT_STORAGE_DIR:-./qdrant_storage}:/qdrant/storage   # set QDRANT_STORAGE_DIR in .env to keep it elsewhere
+      # A Docker named volume, not a host folder: on Windows a bind-mounted folder loses Qdrant's
+      # memory-mapped vectors on every restart (points and payloads survive, vectors come back as zeros).
+      - qdrant_data:/qdrant/storage
     restart: unless-stopped
 
   # api: added in week 6 (FastAPI)
+
+volumes:
+  qdrant_data:

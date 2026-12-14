@@ -128,9 +128,6 @@ GROQ_API_KEY=your-groq-key
 
 # Qdrant
 QDRANT_URL=http://localhost:6333
-# Optional: keep the Qdrant database outside the repo (e.g. outside OneDrive)
-# QDRANT_STORAGE_DIR=D:/qdrant_storage
-
 # Optional: where Hugging Face model files go (bge-m3 + reranker, ~4 GB)
 # HF_HOME=D:/hf_cache
 
