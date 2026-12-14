@@ -70,8 +70,8 @@ Task IDs: `A2.3` = person A, phase 2, task 3. Use them in commit messages and PR
 
 ### Phase 4: table-aware chunking
 - [x] A4.1 Docling table extraction; keep tables whole with headers on every table chunk (PyMuPDF; all 84 filings extracted)
-- [ ] A4.2 Section chunking (Item 1A, 7, 8) instead of fixed size → row 5 (code done; chunk file + Kaggle embedding pending)
-- [ ] A4.3 Contextual prefixes `[3M | 10-K | FY2018 | Item 8 | ...]` → row 6 (code done; chunk file + Kaggle embedding pending)
+- [x] A4.2 Section chunking (Item 1A, 7, 8) instead of fixed size → row 5 (tune Recall@5 0.410, MRR 0.321)
+- [x] A4.3 Contextual prefixes `[3M | 10-K | FY2018 | Item 8 | ...]` → row 6 (tune Recall@5 0.490, MRR 0.345)
 - [x] A4.4 Re-check the 8 weak table evidence pages (CORNING, CVSHEALTH, BESTBUY, BLOCK) (11 pages: all readable; see notes)
 
 ### Phase 5: support the agent
@@ -187,6 +187,12 @@ Nothing was removed or changed for the week-1 packages. Optional, in your own `.
   - Chunk files: `python -m scripts.chunk_docs --kind section` (row 5) and `--kind section --prefix` (row 6) → embed on Kaggle with the notebook → `build_index --chunks section_800_100` / `section_800_100_prefix`. Configs `05_section_chunks.yaml` and `06_contextual_prefix.yaml` added.
   - `scripts/check_table_pages.py` (A4.4): compares weak evidence pages' coverage in page text vs extracted tables.
   - A4.4 result: **the 11 weak evidence pages were never scrambled.** FinanceBench's `evidence_text` on these pages has its spaces stripped ("Cashandcashequivalents"), so the word 4-gram test finds only 0.20–0.55. With spacing-free character 12-grams (letters and digits only) the page text covers **1.00** on all 11, and the extracted tables cover **0.86–0.97** (the rest is text above/below the table). So: table chunks hold the evidence in readable rows; the old "scrambled table text" explanation (CLAUDE.md, `check_evidence_pages`) is wrong. The script now uses the character test for the comparison; `tests/test_check_table_pages.py` (3 tests). Suite: 124 passed, 1 skipped (without `test_agent`/`test_api`, which need `langgraph`).
+  - A4.2-A4.3 done (2026-12-14):
+    - Chunk files: `section_800_100` and `section_800_100_prefix`, 27,799 chunks each (19,938 text + 7,861 table; 26,378 with a section). All 168 evidence pages covered. Tokens: mean 369 (prefix 395). Over 800 tokens: 5 table chunks (one header row too long, max 1,007) and, with the prefix, 703 chunks at most ~850 (the prefix is added after sizing). Fine for bge-m3 (8,192) and the reranker (1,024).
+    - Embedding: 9,913 section texts equal a fixed chunk and reuse its vector; 45,320 new texts (17,565 section + 27,755 prefix) embedded on a Kaggle T4 in 72.7 min. Shard `shard_colab_to_embed.npz` (197 MB, git-ignored). `--verify 5`: cosine 1.000000. Cache now 62,885 vectors.
+    - `scripts/embed_chunks.py`: `--chunks` takes several files; `--export` writes only the missing unique texts to `data/processed/chunks/to_embed.jsonl`, the file to upload. The notebook now takes any `.jsonl` (first one found) and names the shard `shard_colab_{file}.npz`.
+    - Tune scores (retrieval only, hybrid + reranker + filter): row 5 **0.410 / 0.321**, row 6 **0.490 / 0.345** (row 1 dense 0.380 / 0.288). Rows 3-4 still to run.
+  - **Qdrant storage bug found and fixed (shared file, for B):** with the storage on a Windows folder (bind mount, my `QDRANT_STORAGE_DIR=D:/...`), every Qdrant restart turned all stored vectors into zeros (points and payloads survived). Search then returns filings in id order (Activision, Adobe, ...) and recall drops to ~0, with no error. My `chunks_fixed_800_100` was broken this way after row 1 (row 1's scores are from before). `docker-compose.yml` now uses a Docker named volume `qdrant_data` (inside Docker's disk) instead of `${QDRANT_STORAGE_DIR:-./qdrant_storage}`; `QDRANT_STORAGE_DIR` is gone from README. Checked: rebuild, restart Qdrant, stored vectors still equal the cache (cosine 1.0). **B: after pulling, run `docker compose up -d qdrant` and rebuild every collection with `build_index --recreate`** (the old folder is no longer used; delete it when you like). If your scores look near zero, check this first.
   - For B: CLAUDE.md's line "11 match only weakly because they sit on tables, where PyMuPDF text order is scrambled" should say they match weakly because FinanceBench snippets lost their spaces. I have not edited CLAUDE.md.
 - Phase 5, agent support (A5.1–A5.2):
   - `retrieve(question, cfg, filters={...}, exclude=[chunk_id])`: `filters` from the router (`doc_names`, or `company` + `years` + `quarter`) replaces the question filters; `exclude` skips chunks already used.
