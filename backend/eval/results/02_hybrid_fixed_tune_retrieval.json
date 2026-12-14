@@ -31,1702 +31,2002 @@
     {
       "id": "financebench_id_00206",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 28416.1,
       "retrieved": [
         {
+          "chunk_id": "JPMORGAN_2022Q2_10Q::fixed_800_100::0055",
           "doc_name": "JPMORGAN_2022Q2_10Q",
           "page": 37,
           "score": 0.01639344262295082
         },
         {
+          "chunk_id": "CORNING_2022_10K::fixed_800_100::0202",
           "doc_name": "CORNING_2022_10K",
           "page": 149,
           "score": 0.01639344262295082
         },
         {
+          "chunk_id": "JPMORGAN_2022_10K::fixed_800_100::0009",
           "doc_name": "JPMORGAN_2022_10K",
           "page": 2,
           "score": 0.016129032258064516
         },
         {
+          "chunk_id": "CORNING_2022_10K::fixed_800_100::0167",
           "doc_name": "CORNING_2022_10K",
           "page": 117,
           "score": 0.016129032258064516
         },
         {
+          "chunk_id": "JPMORGAN_2023Q2_10Q::fixed_800_100::0006",
           "doc_name": "JPMORGAN_2023Q2_10Q",
           "page": 3,
           "score": 0.015873015873015872
         }
       ],
       "recall_at_k": 1.0,
-      "reciprocal_rank": 0.3333333333333333,
-      "latency_ms": 11660.2
+      "reciprocal_rank": 0.3333333333333333
     },
     {
       "id": "financebench_id_00215",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 158.8,
       "retrieved": [
         {
+          "chunk_id": "VERIZON_2022_10K::fixed_800_100::0036",
           "doc_name": "VERIZON_2022_10K",
           "page": 20,
           "score": 0.03252247488101534
         },
         {
+          "chunk_id": "VERIZON_2022_10K::fixed_800_100::0021",
           "doc_name": "VERIZON_2022_10K",
           "page": 11,
           "score": 0.028665028665028666
         },
         {
+          "chunk_id": "VERIZON_2021_10K::fixed_800_100::0031",
           "doc_name": "VERIZON_2021_10K",
           "page": 16,
           "score": 0.027443609022556388
         },
         {
+          "chunk_id": "VERIZON_2022_10K::fixed_800_100::0122",
           "doc_name": "VERIZON_2022_10K",
           "page": 69,
           "score": 0.026279628993473032
         },
         {
+          "chunk_id": "VERIZON_2022_10K::fixed_800_100::0039",
           "doc_name": "VERIZON_2022_10K",
           "page": 22,
           "score": 0.02594183740912095
         }
       ],
       "recall_at_k": 0.5,
-      "reciprocal_rank": 0.2,
-      "latency_ms": 133.0
+      "reciprocal_rank": 0.2
     },
     {
       "id": "financebench_id_00283",
       "question_type": "novel-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 173.6,
       "retrieved": [
         {
+          "chunk_id": "PFIZER_2021_10K::fixed_800_100::0155",
           "doc_name": "PFIZER_2021_10K",
           "page": 70,
           "score": 0.03278688524590164
         },
         {
+          "chunk_id": "PFIZER_2021_10K::fixed_800_100::0166",
           "doc_name": "PFIZER_2021_10K",
           "page": 75,
           "score": 0.03200204813108039
         },
         {
+          "chunk_id": "PFIZER_2021_10K::fixed_800_100::0154",
           "doc_name": "PFIZER_2021_10K",
           "page": 70,
           "score": 0.03125763125763126
         },
         {
+          "chunk_id": "PFIZER_2021_10K::fixed_800_100::0239",
           "doc_name": "PFIZER_2021_10K",
           "page": 109,
           "score": 0.031054405392392875
         },
         {
+          "chunk_id": "PFIZER_2021_10K::fixed_800_100::0076",
           "doc_name": "PFIZER_2021_10K",
           "page": 31,
           "score": 0.030776515151515152
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 134.5
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_00407",
       "question_type": "novel-generated",
+      "answer_kind": "text",
+      "latency_ms": 158.7,
       "retrieved": [
         {
+          "chunk_id": "MGMRESORTS_2023Q2_10Q::fixed_800_100::0014",
           "doc_name": "MGMRESORTS_2023Q2_10Q",
           "page": 10,
           "score": 0.0304147465437788
         },
         {
+          "chunk_id": "MGMRESORTS_2023Q2_10Q::fixed_800_100::0058",
           "doc_name": "MGMRESORTS_2023Q2_10Q",
           "page": 37,
           "score": 0.027346637102734665
         },
         {
+          "chunk_id": "MGMRESORTS_2020_10K::fixed_800_100::0096",
           "doc_name": "MGMRESORTS_2020_10K",
           "page": 53,
           "score": 0.01639344262295082
         },
         {
+          "chunk_id": "Pfizer_2023Q2_10Q::fixed_800_100::0029",
           "doc_name": "Pfizer_2023Q2_10Q",
           "page": 20,
           "score": 0.01639344262295082
         },
         {
+          "chunk_id": "Pfizer_2023Q2_10Q::fixed_800_100::0036",
           "doc_name": "Pfizer_2023Q2_10Q",
           "page": 24,
           "score": 0.016129032258064516
         }
       ],
       "recall_at_k": 1.0,
-      "reciprocal_rank": 1.0,
-      "latency_ms": 173.3
+      "reciprocal_rank": 1.0
     },
     {
       "id": "financebench_id_00499",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 200.1,
       "retrieved": [
         {
+          "chunk_id": "3M_2022_10K::fixed_800_100::0094",
           "doc_name": "3M_2022_10K",
           "page": 60,
           "score": 0.030834914611005692
         },
         {
+          "chunk_id": "3M_2022_10K::fixed_800_100::0055",
           "doc_name": "3M_2022_10K",
           "page": 36,
           "score": 0.02964426877470356
         },
         {
+          "chunk_id": "3M_2022_10K::fixed_800_100::0060",
           "doc_name": "3M_2022_10K",
           "page": 38,
           "score": 0.02921395544346364
         },
         {
+          "chunk_id": "3M_2023Q2_10Q::fixed_800_100::0106",
           "doc_name": "3M_2023Q2_10Q",
           "page": 69,
           "score": 0.028991596638655463
         },
         {
+          "chunk_id": "3M_2023Q2_10Q::fixed_800_100::0010",
           "doc_name": "3M_2023Q2_10Q",
           "page": 9,
           "score": 0.028381642512077296
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 118.8
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_00517",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 156.1,
       "retrieved": [
         {
+          "chunk_id": "BOEING_2022_10K::fixed_800_100::0057",
           "doc_name": "BOEING_2022_10K",
           "page": 40,
           "score": 0.0287391216352965
         },
         {
+          "chunk_id": "BOEING_2022_10K::fixed_800_100::0113",
           "doc_name": "BOEING_2022_10K",
           "page": 82,
           "score": 0.02782608695652174
         },
         {
+          "chunk_id": "BOEING_2022_10K::fixed_800_100::0036",
           "doc_name": "BOEING_2022_10K",
           "page": 21,
           "score": 0.025708635464733027
         },
         {
+          "chunk_id": "BOEING_2022_10K::fixed_800_100::0043",
           "doc_name": "BOEING_2022_10K",
           "page": 28,
           "score": 0.02472929470295581
         },
         {
+          "chunk_id": "BOEING_2018_10K::fixed_800_100::0030",
           "doc_name": "BOEING_2018_10K",
           "page": 20,
           "score": 0.024350649350649352
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 122.6
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_00521",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 128.2,
       "retrieved": [
         {
+          "chunk_id": "ULTABEAUTY_2023_10K::fixed_800_100::0017",
           "doc_name": "ULTABEAUTY_2023_10K",
           "page": 9,
           "score": 0.03200204813108039
         },
         {
+          "chunk_id": "ULTABEAUTY_2023Q4_EARNINGS::fixed_800_100::0000",
           "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
           "page": 0,
           "score": 0.03177805800756621
         },
         {
+          "chunk_id": "ULTABEAUTY_2023_10K::fixed_800_100::0011",
           "doc_name": "ULTABEAUTY_2023_10K",
           "page": 6,
           "score": 0.03131881575727918
         },
         {
+          "chunk_id": "ULTABEAUTY_2023_10K::fixed_800_100::0014",
           "doc_name": "ULTABEAUTY_2023_10K",
           "page": 8,
           "score": 0.03055037313432836
         },
         {
+          "chunk_id": "ULTABEAUTY_2023Q4_EARNINGS::fixed_800_100::0003",
           "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
           "page": 3,
           "score": 0.03036576949620428
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 133.9
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_00540",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 246.9,
       "retrieved": [
         {
+          "chunk_id": "ULTABEAUTY_2023_10K::fixed_800_100::0070",
           "doc_name": "ULTABEAUTY_2023_10K",
           "page": 43,
           "score": 0.02631578947368421
         },
         {
+          "chunk_id": "AES_2022_10K::fixed_800_100::0348",
           "doc_name": "AES_2022_10K",
           "page": 204,
           "score": 0.023959827833572454
         },
         {
+          "chunk_id": "AES_2022_10K::fixed_800_100::0057",
           "doc_name": "AES_2022_10K",
           "page": 35,
           "score": 0.023527793065492568
         },
         {
+          "chunk_id": "AES_2022_10K::fixed_800_100::0090",
           "doc_name": "AES_2022_10K",
           "page": 56,
           "score": 0.020638297872340425
         },
         {
+          "chunk_id": "AES_2022_10K::fixed_800_100::0140",
           "doc_name": "AES_2022_10K",
           "page": 83,
           "score": 0.01639344262295082
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 189.2
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_00563",
       "question_type": "novel-generated",
+      "answer_kind": "text",
+      "latency_ms": 141.0,
       "retrieved": [
         {
+          "chunk_id": "AMD_2022_10K::fixed_800_100::0086",
           "doc_name": "AMD_2022_10K",
           "page": 47,
           "score": 0.029857397504456328
         },
         {
+          "chunk_id": "AMD_2015_10K::fixed_800_100::0066",
           "doc_name": "AMD_2015_10K",
           "page": 35,
           "score": 0.029709507042253523
         },
         {
+          "chunk_id": "AMD_2022_10K::fixed_800_100::0078",
           "doc_name": "AMD_2022_10K",
           "page": 43,
           "score": 0.028484848484848488
         },
         {
+          "chunk_id": "AMD_2022_10K::fixed_800_100::0077",
           "doc_name": "AMD_2022_10K",
           "page": 42,
           "score": 0.028283227848101264
         },
         {
+          "chunk_id": "AMD_2015_10K::fixed_800_100::0016",
           "doc_name": "AMD_2015_10K",
           "page": 8,
           "score": 0.027500922849760058
         }
       ],
       "recall_at_k": 1.0,
-      "reciprocal_rank": 1.0,
-      "latency_ms": 167.8
+      "reciprocal_rank": 1.0
     },
     {
       "id": "financebench_id_00603",
       "question_type": "novel-generated",
+      "answer_kind": "text",
+      "latency_ms": 144.1,
       "retrieved": [
         {
+          "chunk_id": "ULTABEAUTY_2023_10K::fixed_800_100::0015",
           "doc_name": "ULTABEAUTY_2023_10K",
           "page": 8,
           "score": 0.03177805800756621
         },
         {
+          "chunk_id": "ULTABEAUTY_2023_10K::fixed_800_100::0017",
           "doc_name": "ULTABEAUTY_2023_10K",
           "page": 9,
           "score": 0.030834914611005692
         },
         {
+          "chunk_id": "ULTABEAUTY_2023Q4_EARNINGS::fixed_800_100::0000",
           "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
           "page": 0,
           "score": 0.03028233151183971
         },
         {
+          "chunk_id": "ULTABEAUTY_2023Q4_EARNINGS::fixed_800_100::0007",
           "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
           "page": 7,
           "score": 0.02964254577157803
         },
         {
+          "chunk_id": "ULTABEAUTY_2023_10K::fixed_800_100::0014",
           "doc_name": "ULTABEAUTY_2023_10K",
           "page": 8,
           "score": 0.0293236301369863
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 146.5
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_00651",
       "question_type": "novel-generated",
+      "answer_kind": "text",
+      "latency_ms": 129.7,
       "retrieved": [
         {
+          "chunk_id": "JOHNSON_JOHNSON_2023Q2_EARNINGS::fixed_800_100::0000",
           "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
           "page": 0,
           "score": 0.03278688524590164
         },
         {
+          "chunk_id": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30::fixed_800_100::0003",
           "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
           "page": 3,
           "score": 0.03200204813108039
         },
         {
+          "chunk_id": "JOHNSON_JOHNSON_2022Q4_EARNINGS::fixed_800_100::0000",
           "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
           "page": 0,
           "score": 0.03200204813108039
         },
         {
+          "chunk_id": "AMCOR_2023Q4_EARNINGS::fixed_800_100::0008",
           "doc_name": "AMCOR_2023Q4_EARNINGS",
           "page": 4,
           "score": 0.02900988017658188
         },
         {
+          "chunk_id": "AMCOR_2023Q4_EARNINGS::fixed_800_100::0000",
           "doc_name": "AMCOR_2023Q4_EARNINGS",
           "page": 0,
           "score": 0.028006267136701922
         }
       ],
       "recall_at_k": 1.0,
-      "reciprocal_rank": 0.3333333333333333,
-      "latency_ms": 141.1
+      "reciprocal_rank": 0.3333333333333333
     },
     {
       "id": "financebench_id_00678",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 182.2,
       "retrieved": [
         {
+          "chunk_id": "COCACOLA_2021_10K::fixed_800_100::0087",
           "doc_name": "COCACOLA_2021_10K",
           "page": 46,
           "score": 0.03047794966520434
         },
         {
+          "chunk_id": "COCACOLA_2022_10K::fixed_800_100::0089",
           "doc_name": "COCACOLA_2022_10K",
           "page": 47,
           "score": 0.02603002235707442
         },
         {
+          "chunk_id": "BOEING_2018_10K::fixed_800_100::0075",
           "doc_name": "BOEING_2018_10K",
           "page": 56,
           "score": 0.024696969696969696
         },
         {
+          "chunk_id": "BOEING_2022_10K::fixed_800_100::0044",
           "doc_name": "BOEING_2022_10K",
           "page": 29,
           "score": 0.02285930790603688
         },
         {
+          "chunk_id": "GENERALMILLS_2020_10K::fixed_800_100::0057",
           "doc_name": "GENERALMILLS_2020_10K",
           "page": 34,
           "score": 0.022504400301734978
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 147.6
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_00702",
       "question_type": "novel-generated",
+      "answer_kind": "text",
+      "latency_ms": 148.0,
       "retrieved": [
         {
+          "chunk_id": "PFIZER_2021_10K::fixed_800_100::0178",
           "doc_name": "PFIZER_2021_10K",
           "page": 81,
           "score": 0.029551337359792925
         },
         {
+          "chunk_id": "PFIZER_2021_10K::fixed_800_100::0102",
           "doc_name": "PFIZER_2021_10K",
           "page": 43,
           "score": 0.029206349206349208
         },
         {
+          "chunk_id": "PFIZER_2021_10K::fixed_800_100::0137",
           "doc_name": "PFIZER_2021_10K",
           "page": 62,
           "score": 0.028370221327967807
         },
         {
+          "chunk_id": "PFIZER_2021_10K::fixed_800_100::0232",
           "doc_name": "PFIZER_2021_10K",
           "page": 106,
           "score": 0.024705882352941175
         },
         {
+          "chunk_id": "PFIZER_2021_10K::fixed_800_100::0166",
           "doc_name": "PFIZER_2021_10K",
           "page": 75,
           "score": 0.024540757749712976
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 151.8
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_00705",
       "question_type": "novel-generated",
+      "answer_kind": "text",
+      "latency_ms": 161.4,
       "retrieved": [
         {
+          "chunk_id": "PEPSICO_2023_8K_dated-2023-05-30::fixed_800_100::0002",
           "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
           "page": 1,
           "score": 0.03278688524590164
         },
         {
+          "chunk_id": "PEPSICO_2023_8K_dated-2023-05-30::fixed_800_100::0001",
           "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
           "page": 1,
           "score": 0.03225806451612903
         },
         {
+          "chunk_id": "LOCKHEEDMARTIN_2022_10K::fixed_800_100::0146",
           "doc_name": "LOCKHEEDMARTIN_2022_10K",
           "page": 85,
           "score": 0.028814262023217248
         },
         {
+          "chunk_id": "PEPSICO_2023_8K_dated-2023-05-30::fixed_800_100::0003",
           "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
           "page": 2,
           "score": 0.027364110201042444
         },
         {
+          "chunk_id": "PEPSICO_2023_8K_dated-2023-05-30::fixed_800_100::0124",
           "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
           "page": 84,
           "score": 0.02661401098901099
         }
       ],
       "recall_at_k": 1.0,
-      "reciprocal_rank": 1.0,
-      "latency_ms": 142.6
+      "reciprocal_rank": 1.0
     },
     {
       "id": "financebench_id_00711",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 238.3,
       "retrieved": [
         {
+          "chunk_id": "ULTABEAUTY_2023_10K::fixed_800_100::0070",
           "doc_name": "ULTABEAUTY_2023_10K",
           "page": 43,
           "score": 0.03007688828584351
         },
         {
+          "chunk_id": "CVSHEALTH_2018_10K::fixed_800_100::0452",
           "doc_name": "CVSHEALTH_2018_10K",
           "page": 290,
           "score": 0.024706420619185605
         },
         {
+          "chunk_id": "CVSHEALTH_2022_10K::fixed_800_100::0183",
           "doc_name": "CVSHEALTH_2022_10K",
           "page": 98,
           "score": 0.02415181138585394
         },
         {
+          "chunk_id": "JPMORGAN_2022Q2_10Q::fixed_800_100::0274",
           "doc_name": "JPMORGAN_2022Q2_10Q",
           "page": 177,
           "score": 0.01639344262295082
         },
         {
+          "chunk_id": "BESTBUY_2017_10K::fixed_800_100::0074",
           "doc_name": "BESTBUY_2017_10K",
           "page": 45,
           "score": 0.01639344262295082
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 182.5
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_00723",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 167.1,
       "retrieved": [
         {
+          "chunk_id": "COCACOLA_2021_10K::fixed_800_100::0087",
           "doc_name": "COCACOLA_2021_10K",
           "page": 46,
           "score": 0.031754032258064516
         },
         {
+          "chunk_id": "COCACOLA_2022_10K::fixed_800_100::0089",
           "doc_name": "COCACOLA_2022_10K",
           "page": 47,
           "score": 0.030679156908665108
         },
         {
+          "chunk_id": "MGMRESORTS_2020_10K::fixed_800_100::0086",
           "doc_name": "MGMRESORTS_2020_10K",
           "page": 48,
           "score": 0.02919863597612958
         },
         {
+          "chunk_id": "GENERALMILLS_2022_10K::fixed_800_100::0056",
           "doc_name": "GENERALMILLS_2022_10K",
           "page": 36,
           "score": 0.025914384123339348
         },
         {
+          "chunk_id": "AES_2022_10K::fixed_800_100::0159",
           "doc_name": "AES_2022_10K",
           "page": 95,
           "score": 0.025151515151515154
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 150.7
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_00746",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 148.5,
       "retrieved": [
         {
+          "chunk_id": "ULTABEAUTY_2023Q4_EARNINGS::fixed_800_100::0000",
           "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
           "page": 0,
           "score": 0.02946236559139785
         },
         {
+          "chunk_id": "ULTABEAUTY_2023_10K::fixed_800_100::0145",
           "doc_name": "ULTABEAUTY_2023_10K",
           "page": 104,
           "score": 0.02886002886002886
         },
         {
+          "chunk_id": "ULTABEAUTY_2023_10K::fixed_800_100::0144",
           "doc_name": "ULTABEAUTY_2023_10K",
           "page": 103,
           "score": 0.028665028665028666
         },
         {
+          "chunk_id": "ULTABEAUTY_2023Q4_EARNINGS::fixed_800_100::0003",
           "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
           "page": 3,
           "score": 0.02819138376017471
         },
         {
+          "chunk_id": "ULTABEAUTY_2023_10K::fixed_800_100::0078",
           "doc_name": "ULTABEAUTY_2023_10K",
           "page": 49,
           "score": 0.02813852813852814
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 123.8
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_00757",
       "question_type": "novel-generated",
+      "answer_kind": "text",
+      "latency_ms": 108.2,
       "retrieved": [
         {
+          "chunk_id": "AMD_2022_10K::fixed_800_100::0156",
           "doc_name": "AMD_2022_10K",
           "page": 101,
           "score": 0.028782894736842105
         },
         {
+          "chunk_id": "AMD_2022_10K::fixed_800_100::0165",
           "doc_name": "AMD_2022_10K",
           "page": 105,
           "score": 0.027051561365286855
         },
         {
+          "chunk_id": "AMD_2022_10K::fixed_800_100::0006",
           "doc_name": "AMD_2022_10K",
           "page": 4,
           "score": 0.026399331662489554
         },
         {
+          "chunk_id": "AMD_2022_10K::fixed_800_100::0157",
           "doc_name": "AMD_2022_10K",
           "page": 101,
           "score": 0.026399331662489554
         },
         {
+          "chunk_id": "AMD_2015_10K::fixed_800_100::0166",
           "doc_name": "AMD_2015_10K",
           "page": 97,
           "score": 0.026132699813337858
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 119.6
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_00799",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 227.5,
       "retrieved": [
         {
+          "chunk_id": "AMCOR_2023Q4_EARNINGS::fixed_800_100::0013",
           "doc_name": "AMCOR_2023Q4_EARNINGS",
           "page": 6,
           "score": 0.027529761904761904
         },
         {
+          "chunk_id": "AMCOR_2020_10K::fixed_800_100::0003",
           "doc_name": "AMCOR_2020_10K",
           "page": 3,
           "score": 0.02736726874657909
         },
         {
+          "chunk_id": "AMCOR_2023Q2_10Q::fixed_800_100::0003",
           "doc_name": "AMCOR_2023Q2_10Q",
           "page": 3,
           "score": 0.021762270845653457
         },
         {
+          "chunk_id": "AMCOR_2023_10K::fixed_800_100::0003",
           "doc_name": "AMCOR_2023_10K",
           "page": 3,
           "score": 0.021749408983451537
         },
         {
+          "chunk_id": "AMCOR_2023Q4_EARNINGS::fixed_800_100::0009",
           "doc_name": "AMCOR_2023Q4_EARNINGS",
           "page": 4,
           "score": 0.01639344262295082
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 208.1
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_00807",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 194.4,
       "retrieved": [
         {
+          "chunk_id": "3M_2023Q2_10Q::fixed_800_100::0106",
           "doc_name": "3M_2023Q2_10Q",
           "page": 69,
           "score": 0.03200204813108039
         },
         {
+          "chunk_id": "3M_2022_10K::fixed_800_100::0055",
           "doc_name": "3M_2022_10K",
           "page": 36,
           "score": 0.030679156908665108
         },
         {
+          "chunk_id": "3M_2023Q2_10Q::fixed_800_100::0108",
           "doc_name": "3M_2023Q2_10Q",
           "page": 70,
           "score": 0.028258706467661692
         },
         {
+          "chunk_id": "3M_2023Q2_10Q::fixed_800_100::0019",
           "doc_name": "3M_2023Q2_10Q",
           "page": 18,
           "score": 0.02813852813852814
         },
         {
+          "chunk_id": "3M_2023Q2_10Q::fixed_800_100::0081",
           "doc_name": "3M_2023Q2_10Q",
           "page": 53,
           "score": 0.0231841329402305
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 178.4
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_00822",
       "question_type": "novel-generated",
+      "answer_kind": "text",
+      "latency_ms": 147.5,
       "retrieved": [
         {
+          "chunk_id": "FOOTLOCKER_2022_8K_dated-2022-05-20::fixed_800_100::0002",
           "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
           "page": 1,
           "score": 0.03177805800756621
         },
         {
+          "chunk_id": "FOOTLOCKER_2022_8K_dated-2022-05-20::fixed_800_100::0001",
           "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
           "page": 1,
           "score": 0.03128054740957967
         },
         {
+          "chunk_id": "AMCOR_2020_10K::fixed_800_100::0175",
           "doc_name": "AMCOR_2020_10K",
           "page": 125,
           "score": 0.0293236301369863
         },
         {
+          "chunk_id": "AMCOR_2023_10K::fixed_800_100::0166",
           "doc_name": "AMCOR_2023_10K",
           "page": 120,
           "score": 0.028474711270410194
         },
         {
+          "chunk_id": "PEPSICO_2023_8K_dated-2023-05-05::fixed_800_100::0003",
           "doc_name": "PEPSICO_2023_8K_dated-2023-05-05",
           "page": 3,
           "score": 0.028068137824235385
         }
       ],
       "recall_at_k": 1.0,
-      "reciprocal_rank": 1.0,
-      "latency_ms": 128.0
+      "reciprocal_rank": 1.0
     },
     {
       "id": "financebench_id_00839",
       "question_type": "novel-generated",
+      "answer_kind": "text",
+      "latency_ms": 123.5,
       "retrieved": [
         {
+          "chunk_id": "FOOTLOCKER_2022_8K_dated_2022-08-19::fixed_800_100::0031",
           "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
           "page": 28,
           "score": 0.03252247488101534
         },
         {
+          "chunk_id": "FOOTLOCKER_2022_8K_dated_2022-08-19::fixed_800_100::0033",
           "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
           "page": 29,
           "score": 0.032266458495966696
         },
         {
+          "chunk_id": "FOOTLOCKER_2022_8K_dated_2022-08-19::fixed_800_100::0005",
           "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
           "page": 4,
           "score": 0.031754032258064516
         },
         {
+          "chunk_id": "FOOTLOCKER_2022_8K_dated_2022-08-19::fixed_800_100::0032",
           "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
           "page": 29,
           "score": 0.03149801587301587
         },
         {
+          "chunk_id": "FOOTLOCKER_2022_8K_dated_2022-08-19::fixed_800_100::0034",
           "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
           "page": 30,
           "score": 0.030536130536130537
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 134.3
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_00956",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 109.1,
       "retrieved": [
         {
+          "chunk_id": "JOHNSON_JOHNSON_2022Q4_EARNINGS::fixed_800_100::0000",
           "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
           "page": 0,
           "score": 0.03177805800756621
         },
         {
+          "chunk_id": "JOHNSON_JOHNSON_2023Q2_EARNINGS::fixed_800_100::0000",
           "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
           "page": 0,
           "score": 0.030621785881252923
         },
         {
+          "chunk_id": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30::fixed_800_100::0003",
           "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
           "page": 3,
           "score": 0.029726775956284153
         },
         {
+          "chunk_id": "JOHNSON_JOHNSON_2022Q4_EARNINGS::fixed_800_100::0006",
           "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
           "page": 6,
           "score": 0.028309409888357256
         },
         {
+          "chunk_id": "JOHNSON_JOHNSON_2023Q2_EARNINGS::fixed_800_100::0006",
           "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
           "page": 6,
           "score": 0.028169014084507043
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 128.0
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_01009",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 146.0,
       "retrieved": [
         {
+          "chunk_id": "PEPSICO_2023Q1_EARNINGS::fixed_800_100::0000",
           "doc_name": "PEPSICO_2023Q1_EARNINGS",
           "page": 0,
           "score": 0.027757078986587184
         },
         {
+          "chunk_id": "PEPSICO_2021_10K::fixed_800_100::0145",
           "doc_name": "PEPSICO_2021_10K",
           "page": 105,
           "score": 0.027346637102734665
         },
         {
+          "chunk_id": "PEPSICO_2021_10K::fixed_800_100::0588",
           "doc_name": "PEPSICO_2021_10K",
           "page": 533,
           "score": 0.01639344262295082
         },
         {
+          "chunk_id": "PEPSICO_2022_10K::fixed_800_100::0050",
           "doc_name": "PEPSICO_2022_10K",
           "page": 27,
           "score": 0.016129032258064516
         },
         {
+          "chunk_id": "CVSHEALTH_2018_10K::fixed_800_100::0070",
           "doc_name": "CVSHEALTH_2018_10K",
           "page": 35,
           "score": 0.016129032258064516
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 124.2
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_01163",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 175.9,
       "retrieved": [
         {
+          "chunk_id": "NIKE_2023_10K::fixed_800_100::0097",
           "doc_name": "NIKE_2023_10K",
           "page": 61,
           "score": 0.03252247488101534
         },
         {
+          "chunk_id": "NIKE_2021_10K::fixed_800_100::0103",
           "doc_name": "NIKE_2021_10K",
           "page": 61,
           "score": 0.02946236559139785
         },
         {
+          "chunk_id": "NIKE_2018_10K::fixed_800_100::0093",
           "doc_name": "NIKE_2018_10K",
           "page": 48,
           "score": 0.02813852813852814
         },
         {
+          "chunk_id": "NIKE_2019_10K::fixed_800_100::0091",
           "doc_name": "NIKE_2019_10K",
           "page": 54,
           "score": 0.02631578947368421
         },
         {
+          "chunk_id": "NIKE_2018_10K::fixed_800_100::0073",
           "doc_name": "NIKE_2018_10K",
           "page": 35,
           "score": 0.02286386203292396
         }
       ],
       "recall_at_k": 1.0,
-      "reciprocal_rank": 1.0,
-      "latency_ms": 163.2
+      "reciprocal_rank": 1.0
     },
     {
       "id": "financebench_id_01198",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 103.3,
       "retrieved": [
         {
+          "chunk_id": "AMD_2015_10K::fixed_800_100::0004",
           "doc_name": "AMD_2015_10K",
           "page": 2,
           "score": 0.031024531024531024
         },
         {
+          "chunk_id": "AMD_2015_10K::fixed_800_100::0066",
           "doc_name": "AMD_2015_10K",
           "page": 35,
           "score": 0.031009615384615385
         },
         {
+          "chunk_id": "AMD_2015_10K::fixed_800_100::0062",
           "doc_name": "AMD_2015_10K",
           "page": 33,
           "score": 0.03057889822595705
         },
         {
+          "chunk_id": "AMD_2022_10K::fixed_800_100::0005",
           "doc_name": "AMD_2022_10K",
           "page": 3,
           "score": 0.028790389395194696
         },
         {
+          "chunk_id": "AMD_2022_10K::fixed_800_100::0079",
           "doc_name": "AMD_2022_10K",
           "page": 43,
           "score": 0.02804284323271665
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 149.6
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_01290",
       "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 119.8,
       "retrieved": [
         {
+          "chunk_id": "BOEING_2022_10K::fixed_800_100::0043",
           "doc_name": "BOEING_2022_10K",
           "page": 28,
           "score": 0.030090497737556562
         },
         {
+          "chunk_id": "BOEING_2022_10K::fixed_800_100::0003",
           "doc_name": "BOEING_2022_10K",
           "page": 2,
           "score": 0.029236022193768675
         },
         {
+          "chunk_id": "BOEING_2018_10K::fixed_800_100::0003",
           "doc_name": "BOEING_2018_10K",
           "page": 2,
           "score": 0.028629032258064516
         },
         {
+          "chunk_id": "BOEING_2022_10K::fixed_800_100::0059",
           "doc_name": "BOEING_2022_10K",
           "page": 42,
           "score": 0.02786377708978328
         },
         {
+          "chunk_id": "BOEING_2018_10K::fixed_800_100::0004",
           "doc_name": "BOEING_2018_10K",
           "page": 3,
           "score": 0.027777777777777776
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 141.1
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_01474",
       "question_type": "novel-generated",
+      "answer_kind": "text",
+      "latency_ms": 148.9,
       "retrieved": [
         {
+          "chunk_id": "PEPSICO_2023Q1_EARNINGS::fixed_800_100::0000",
           "doc_name": "PEPSICO_2023Q1_EARNINGS",
           "page": 0,
           "score": 0.03278688524590164
         },
         {
+          "chunk_id": "PEPSICO_2023Q1_EARNINGS::fixed_800_100::0002",
           "doc_name": "PEPSICO_2023Q1_EARNINGS",
           "page": 2,
           "score": 0.03149801587301587
         },
         {
+          "chunk_id": "PEPSICO_2023_8K_dated-2023-05-30::fixed_800_100::0002",
           "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
           "page": 1,
           "score": 0.029513888888888888
         },
         {
+          "chunk_id": "PEPSICO_2023_8K_dated-2023-05-05::fixed_800_100::0002",
           "doc_name": "PEPSICO_2023_8K_dated-2023-05-05",
           "page": 2,
           "score": 0.025
         },
         {
+          "chunk_id": "PEPSICO_2022_10K::fixed_800_100::0115",
           "doc_name": "PEPSICO_2022_10K",
           "page": 77,
           "score": 0.024877149877149878
         }
       ],
       "recall_at_k": 1.0,
-      "reciprocal_rank": 1.0,
-      "latency_ms": 160.4
+      "reciprocal_rank": 1.0
     },
     {
       "id": "financebench_id_01487",
       "question_type": "novel-generated",
+      "answer_kind": "text",
+      "latency_ms": 160.9,
       "retrieved": [
         {
+          "chunk_id": "JOHNSON_JOHNSON_2023Q2_EARNINGS::fixed_800_100::0000",
           "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
           "page": 0,
           "score": 0.03278688524590164
         },
         {
+          "chunk_id": "CORNING_2022_10K::fixed_800_100::0041",
           "doc_name": "CORNING_2022_10K",
           "page": 23,
           "score": 0.028594771241830064
         },
         {
+          "chunk_id": "JOHNSON_JOHNSON_2022Q4_EARNINGS::fixed_800_100::0000",
           "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
           "page": 0,
           "score": 0.02832415420928403
         },
         {
+          "chunk_id": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30::fixed_800_100::0012",
           "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
           "page": 11,
           "score": 0.027984344422700584
         },
         {
+          "chunk_id": "AMCOR_2023_10K::fixed_800_100::0048",
           "doc_name": "AMCOR_2023_10K",
           "page": 31,
           "score": 0.027598020555767037
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 164.4
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_01490",
       "question_type": "novel-generated",
+      "answer_kind": "text",
+      "latency_ms": 186.3,
       "retrieved": [
         {
+          "chunk_id": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30::fixed_800_100::0003",
           "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
           "page": 3,
           "score": 0.03278688524590164
         },
         {
+          "chunk_id": "JOHNSON_JOHNSON_2023Q2_EARNINGS::fixed_800_100::0023",
           "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
           "page": 21,
           "score": 0.031054405392392875
         },
         {
+          "chunk_id": "JOHNSON_JOHNSON_2023Q2_EARNINGS::fixed_800_100::0006",
           "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
           "page": 6,
           "score": 0.030834914611005692
         },
         {
+          "chunk_id": "JOHNSON_JOHNSON_2022Q4_EARNINGS::fixed_800_100::0025",
           "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
           "page": 22,
           "score": 0.030536130536130537
         },
         {
+          "chunk_id": "JOHNSON_JOHNSON_2023Q2_EARNINGS::fixed_800_100::0024",
           "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
           "page": 22,
           "score": 0.030330882352941176
         }
       ],
       "recall_at_k": 1.0,
-      "reciprocal_rank": 1.0,
-      "latency_ms": 181.8
+      "reciprocal_rank": 1.0
     },
     {
       "id": "financebench_id_01911",
       "question_type": "novel-generated",
+      "answer_kind": "text",
+      "latency_ms": 173.1,
       "retrieved": [
         {
+          "chunk_id": "MGMRESORTS_2022_10K::fixed_800_100::0141",
           "doc_name": "MGMRESORTS_2022_10K",
           "page": 83,
           "score": 0.03177805800756621
         },
         {
+          "chunk_id": "MGMRESORTS_2020_10K::fixed_800_100::0144",
           "doc_name": "MGMRESORTS_2020_10K",
           "page": 84,
           "score": 0.03057889822595705
         },
         {
+          "chunk_id": "MGMRESORTS_2020_10K::fixed_800_100::0096",
           "doc_name": "MGMRESORTS_2020_10K",
           "page": 53,
           "score": 0.030303030303030304
         },
         {
+          "chunk_id": "MGMRESORTS_2023Q2_10Q::fixed_800_100::0075",
           "doc_name": "MGMRESORTS_2023Q2_10Q",
           "page": 52,
           "score": 0.027984344422700584
         },
         {
+          "chunk_id": "MGMRESORTS_2018_10K::fixed_800_100::0126",
           "doc_name": "MGMRESORTS_2018_10K",
           "page": 76,
           "score": 0.024922600619195046
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 136.2
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_01928",
       "question_type": "novel-generated",
+      "answer_kind": "text",
+      "latency_ms": 112.4,
       "retrieved": [
         {
+          "chunk_id": "AMCOR_2023Q4_EARNINGS::fixed_800_100::0003",
           "doc_name": "AMCOR_2023Q4_EARNINGS",
           "page": 1,
           "score": 0.03125763125763126
         },
         {
+          "chunk_id": "AMCOR_2023_10K::fixed_800_100::0052",
           "doc_name": "AMCOR_2023_10K",
           "page": 34,
           "score": 0.031054405392392875
         },
         {
+          "chunk_id": "AMCOR_2023Q4_EARNINGS::fixed_800_100::0017",
           "doc_name": "AMCOR_2023Q4_EARNINGS",
           "page": 10,
           "score": 0.02964254577157803
         },
         {
+          "chunk_id": "AMCOR_2023Q4_EARNINGS::fixed_800_100::0012",
           "doc_name": "AMCOR_2023Q4_EARNINGS",
           "page": 6,
           "score": 0.029551337359792925
         },
         {
+          "chunk_id": "AMCOR_2023Q4_EARNINGS::fixed_800_100::0018",
           "doc_name": "AMCOR_2023Q4_EARNINGS",
           "page": 11,
           "score": 0.02877846790890269
         }
       ],
       "recall_at_k": 1.0,
-      "reciprocal_rank": 0.2,
-      "latency_ms": 155.8
+      "reciprocal_rank": 0.2
     },
     {
       "id": "financebench_id_01930",
       "question_type": "novel-generated",
+      "answer_kind": "text",
+      "latency_ms": 207.3,
       "retrieved": [
         {
+          "chunk_id": "AMCOR_2023Q4_EARNINGS::fixed_800_100::0003",
           "doc_name": "AMCOR_2023Q4_EARNINGS",
           "page": 1,
           "score": 0.030776515151515152
         },
         {
+          "chunk_id": "AMCOR_2023Q4_EARNINGS::fixed_800_100::0004",
           "doc_name": "AMCOR_2023Q4_EARNINGS",
           "page": 2,
           "score": 0.029051670471052088
         },
         {
+          "chunk_id": "AMCOR_2023Q2_10Q::fixed_800_100::0037",
           "doc_name": "AMCOR_2023Q2_10Q",
           "page": 33,
           "score": 0.029030910609857977
         },
         {
+          "chunk_id": "AMCOR_2023_10K::fixed_800_100::0128",
           "doc_name": "AMCOR_2023_10K",
           "page": 92,
           "score": 0.02871794871794872
         },
         {
+          "chunk_id": "AMCOR_2023Q4_EARNINGS::fixed_800_100::0013",
           "doc_name": "AMCOR_2023Q4_EARNINGS",
           "page": 6,
           "score": 0.027783137179239824
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 189.6
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_02608",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 240.0,
       "retrieved": [
         {
+          "chunk_id": "BESTBUY_2019_10K::fixed_800_100::0042",
           "doc_name": "BESTBUY_2019_10K",
           "page": 26,
           "score": 0.030330882352941176
         },
         {
+          "chunk_id": "BESTBUY_2017_10K::fixed_800_100::0089",
           "doc_name": "BESTBUY_2017_10K",
           "page": 55,
           "score": 0.030303030303030304
         },
         {
+          "chunk_id": "BESTBUY_2017_10K::fixed_800_100::0125",
           "doc_name": "BESTBUY_2017_10K",
           "page": 80,
           "score": 0.029273504273504274
         },
         {
+          "chunk_id": "BESTBUY_2017_10K::fixed_800_100::0139",
           "doc_name": "BESTBUY_2017_10K",
           "page": 90,
           "score": 0.02844163539403516
         },
         {
+          "chunk_id": "BESTBUY_2017_10K::fixed_800_100::0049",
           "doc_name": "BESTBUY_2017_10K",
           "page": 30,
           "score": 0.027313266443701224
         }
       ],
       "recall_at_k": 1.0,
-      "reciprocal_rank": 0.5,
-      "latency_ms": 186.3
+      "reciprocal_rank": 0.5
     },
     {
       "id": "financebench_id_02981",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 242.7,
       "retrieved": [
         {
+          "chunk_id": "CORNING_2021_10K::fixed_800_100::0102",
           "doc_name": "CORNING_2021_10K",
           "page": 64,
           "score": 0.030017921146953404
         },
         {
+          "chunk_id": "CORNING_2022_10K::fixed_800_100::0041",
           "doc_name": "CORNING_2022_10K",
           "page": 23,
           "score": 0.027242401779095628
         },
         {
+          "chunk_id": "CORNING_2021_10K::fixed_800_100::0046",
           "doc_name": "CORNING_2021_10K",
           "page": 29,
           "score": 0.026785714285714288
         },
         {
+          "chunk_id": "CORNING_2022_10K::fixed_800_100::0090",
           "doc_name": "CORNING_2022_10K",
           "page": 57,
           "score": 0.02528560548362529
         },
         {
+          "chunk_id": "CORNING_2020_10K::fixed_800_100::0103",
           "doc_name": "CORNING_2020_10K",
           "page": 69,
           "score": 0.024925373134328358
         }
       ],
       "recall_at_k": 1.0,
-      "reciprocal_rank": 1.0,
-      "latency_ms": 182.3
+      "reciprocal_rank": 1.0
     },
     {
       "id": "financebench_id_03029",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 190.9,
       "retrieved": [
         {
+          "chunk_id": "3M_2018_10K::fixed_800_100::0075",
           "doc_name": "3M_2018_10K",
           "page": 48,
           "score": 0.03057889822595705
         },
         {
+          "chunk_id": "3M_2022_10K::fixed_800_100::0064",
           "doc_name": "3M_2022_10K",
           "page": 40,
           "score": 0.029957522915269395
         },
         {
+          "chunk_id": "3M_2018_10K::fixed_800_100::0076",
           "doc_name": "3M_2018_10K",
           "page": 48,
           "score": 0.02904040404040404
         },
         {
+          "chunk_id": "3M_2018_10K::fixed_800_100::0128",
           "doc_name": "3M_2018_10K",
           "page": 82,
           "score": 0.028588564574170333
         },
         {
+          "chunk_id": "3M_2018_10K::fixed_800_100::0066",
           "doc_name": "3M_2018_10K",
           "page": 43,
           "score": 0.02819138376017471
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 156.8
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_03531",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 178.4,
       "retrieved": [
         {
+          "chunk_id": "NIKE_2019_10K::fixed_800_100::0090",
           "doc_name": "NIKE_2019_10K",
           "page": 53,
           "score": 0.028588564574170333
         },
         {
+          "chunk_id": "NIKE_2019_10K::fixed_800_100::0136",
           "doc_name": "NIKE_2019_10K",
           "page": 81,
           "score": 0.02651914295749912
         },
         {
+          "chunk_id": "NIKE_2021_10K::fixed_800_100::0144",
           "doc_name": "NIKE_2021_10K",
           "page": 88,
           "score": 0.02307489451476793
         },
         {
+          "chunk_id": "NIKE_2019_10K::fixed_800_100::0047",
           "doc_name": "NIKE_2019_10K",
           "page": 28,
           "score": 0.02159090909090909
         },
         {
+          "chunk_id": "BLOCK_2020_10K::fixed_800_100::0180",
           "doc_name": "BLOCK_2020_10K",
           "page": 114,
           "score": 0.021235955056179777
         }
       ],
       "recall_at_k": 1.0,
-      "reciprocal_rank": 1.0,
-      "latency_ms": 179.4
+      "reciprocal_rank": 1.0
     },
     {
       "id": "financebench_id_03620",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 325.9,
       "retrieved": [
         {
+          "chunk_id": "PEPSICO_2023Q1_EARNINGS::fixed_800_100::0005",
           "doc_name": "PEPSICO_2023Q1_EARNINGS",
           "page": 5,
           "score": 0.0288981288981289
         },
         {
+          "chunk_id": "PEPSICO_2022_10K::fixed_800_100::0100",
           "doc_name": "PEPSICO_2022_10K",
           "page": 63,
           "score": 0.02564935064935065
         },
         {
+          "chunk_id": "PEPSICO_2021_10K::fixed_800_100::0095",
           "doc_name": "PEPSICO_2021_10K",
           "page": 62,
           "score": 0.02480203197370387
         },
         {
+          "chunk_id": "GENERALMILLS_2022_10K::fixed_800_100::0055",
           "doc_name": "GENERALMILLS_2022_10K",
           "page": 35,
           "score": 0.021980676328502417
         },
         {
+          "chunk_id": "AMCOR_2023Q4_EARNINGS::fixed_800_100::0017",
           "doc_name": "AMCOR_2023Q4_EARNINGS",
           "page": 10,
           "score": 0.01925925925925926
         }
       ],
       "recall_at_k": 0.5,
-      "reciprocal_rank": 0.5,
-      "latency_ms": 253.4
+      "reciprocal_rank": 0.5
     },
     {
       "id": "financebench_id_03849",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 265.6,
       "retrieved": [
         {
+          "chunk_id": "MGMRESORTS_2018_10K::fixed_800_100::0076",
           "doc_name": "MGMRESORTS_2018_10K",
           "page": 44,
           "score": 0.027529761904761904
         },
         {
+          "chunk_id": "MGMRESORTS_2020_10K::fixed_800_100::0115",
           "doc_name": "MGMRESORTS_2020_10K",
           "page": 66,
           "score": 0.026279628993473032
         },
         {
+          "chunk_id": "MGMRESORTS_2018_10K::fixed_800_100::0060",
           "doc_name": "MGMRESORTS_2018_10K",
           "page": 33,
           "score": 0.02530334418467002
         },
         {
+          "chunk_id": "MGMRESORTS_2020_10K::fixed_800_100::0091",
           "doc_name": "MGMRESORTS_2020_10K",
           "page": 51,
           "score": 0.024540757749712976
         },
         {
+          "chunk_id": "MGMRESORTS_2023Q2_10Q::fixed_800_100::0054",
           "doc_name": "MGMRESORTS_2023Q2_10Q",
           "page": 35,
           "score": 0.023376623376623377
         }
       ],
       "recall_at_k": 0.5,
-      "reciprocal_rank": 0.5,
-      "latency_ms": 178.1
+      "reciprocal_rank": 0.5
     },
     {
       "id": "financebench_id_03882",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 200.1,
       "retrieved": [
         {
+          "chunk_id": "AMCOR_2023Q4_EARNINGS::fixed_800_100::0002",
           "doc_name": "AMCOR_2023Q4_EARNINGS",
           "page": 1,
           "score": 0.024963924963924963
         },
         {
+          "chunk_id": "AMCOR_2020_10K::fixed_800_100::0066",
           "doc_name": "AMCOR_2020_10K",
           "page": 43,
           "score": 0.02368937482478273
         },
         {
+          "chunk_id": "AMCOR_2020_10K::fixed_800_100::0035",
           "doc_name": "AMCOR_2020_10K",
           "page": 22,
           "score": 0.021595262974573322
         },
         {
+          "chunk_id": "AMCOR_2020_10K::fixed_800_100::0036",
           "doc_name": "AMCOR_2020_10K",
           "page": 23,
           "score": 0.01639344262295082
         },
         {
+          "chunk_id": "WALMART_2019_10K::fixed_800_100::0110",
           "doc_name": "WALMART_2019_10K",
           "page": 65,
           "score": 0.01639344262295082
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 160.9
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_04080",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 305.5,
       "retrieved": [
         {
+          "chunk_id": "NIKE_2021_10K::fixed_800_100::0053",
           "doc_name": "NIKE_2021_10K",
           "page": 30,
           "score": 0.027313266443701224
         },
         {
+          "chunk_id": "NIKE_2021_10K::fixed_800_100::0096",
           "doc_name": "NIKE_2021_10K",
           "page": 56,
           "score": 0.026779422128259338
         },
         {
+          "chunk_id": "NIKE_2021_10K::fixed_800_100::0080",
           "doc_name": "NIKE_2021_10K",
           "page": 46,
           "score": 0.025122549019607844
         },
         {
+          "chunk_id": "NIKE_2021_10K::fixed_800_100::0146",
           "doc_name": "NIKE_2021_10K",
           "page": 89,
           "score": 0.019704911667637354
         },
         {
+          "chunk_id": "PEPSICO_2021_10K::fixed_800_100::0148",
           "doc_name": "PEPSICO_2021_10K",
           "page": 108,
           "score": 0.018605053651782624
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 206.9
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_04209",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 148.0,
       "retrieved": [
         {
+          "chunk_id": "COSTCO_2021_10K::fixed_800_100::0059",
           "doc_name": "COSTCO_2021_10K",
           "page": 40,
           "score": 0.028782894736842105
         },
         {
+          "chunk_id": "COSTCO_2021_10K::fixed_800_100::0056",
           "doc_name": "COSTCO_2021_10K",
           "page": 37,
           "score": 0.026597524255603883
         },
         {
+          "chunk_id": "COSTCO_2021_10K::fixed_800_100::0030",
           "doc_name": "COSTCO_2021_10K",
           "page": 18,
           "score": 0.02603002235707442
         },
         {
+          "chunk_id": "COSTCO_2021_10K::fixed_800_100::0071",
           "doc_name": "COSTCO_2021_10K",
           "page": 46,
           "score": 0.024393743722198307
         },
         {
+          "chunk_id": "COSTCO_2021_10K::fixed_800_100::0086",
           "doc_name": "COSTCO_2021_10K",
           "page": 59,
           "score": 0.024322344322344324
         }
       ],
       "recall_at_k": 1.0,
-      "reciprocal_rank": 0.5,
-      "latency_ms": 143.5
+      "reciprocal_rank": 0.5
     },
     {
       "id": "financebench_id_04412",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 396.5,
       "retrieved": [
         {
+          "chunk_id": "LOCKHEEDMARTIN_2021_10K::fixed_800_100::0134",
           "doc_name": "LOCKHEEDMARTIN_2021_10K",
           "page": 75,
           "score": 0.02431476569407604
         },
         {
+          "chunk_id": "LOCKHEEDMARTIN_2021_10K::fixed_800_100::0101",
           "doc_name": "LOCKHEEDMARTIN_2021_10K",
           "page": 54,
           "score": 0.02249747219413549
         },
         {
+          "chunk_id": "LOCKHEEDMARTIN_2021_10K::fixed_800_100::0073",
           "doc_name": "LOCKHEEDMARTIN_2021_10K",
           "page": 39,
           "score": 0.02177964127649662
         },
         {
+          "chunk_id": "LOCKHEEDMARTIN_2021_10K::fixed_800_100::0120",
           "doc_name": "LOCKHEEDMARTIN_2021_10K",
           "page": 67,
           "score": 0.01639344262295082
         },
         {
+          "chunk_id": "WALMART_2018_10K::fixed_800_100::0259",
           "doc_name": "WALMART_2018_10K",
           "page": 173,
           "score": 0.01639344262295082
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 254.5
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_04700",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 158.5,
       "retrieved": [
         {
+          "chunk_id": "MICROSOFT_2016_10K::fixed_800_100::0137",
           "doc_name": "MICROSOFT_2016_10K",
           "page": 95,
           "score": 0.030309988518943745
         },
         {
+          "chunk_id": "MICROSOFT_2016_10K::fixed_800_100::0131",
           "doc_name": "MICROSOFT_2016_10K",
           "page": 90,
           "score": 0.029571646010002173
         },
         {
+          "chunk_id": "MICROSOFT_2016_10K::fixed_800_100::0134",
           "doc_name": "MICROSOFT_2016_10K",
           "page": 93,
           "score": 0.02623004235907462
         },
         {
+          "chunk_id": "MICROSOFT_2016_10K::fixed_800_100::0067",
           "doc_name": "MICROSOFT_2016_10K",
           "page": 43,
           "score": 0.02564102564102564
         },
         {
+          "chunk_id": "MICROSOFT_2016_10K::fixed_800_100::0142",
           "doc_name": "MICROSOFT_2016_10K",
           "page": 99,
           "score": 0.02548701298701299
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 148.7
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_04735",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 295.8,
       "retrieved": [
         {
+          "chunk_id": "NETFLIX_2015_10K::fixed_800_100::0040",
           "doc_name": "NETFLIX_2015_10K",
           "page": 26,
           "score": 0.02594183740912095
         },
         {
+          "chunk_id": "ADOBE_2016_10K::fixed_800_100::0122",
           "doc_name": "ADOBE_2016_10K",
           "page": 74,
           "score": 0.024696969696969696
         },
         {
+          "chunk_id": "ADOBE_2015_10K::fixed_800_100::0129",
           "doc_name": "ADOBE_2015_10K",
           "page": 72,
           "score": 0.023698630136986303
         },
         {
+          "chunk_id": "WALMART_2018_10K::fixed_800_100::0067",
           "doc_name": "WALMART_2018_10K",
           "page": 39,
           "score": 0.022214040255277366
         },
         {
+          "chunk_id": "ADOBE_2016_10K::fixed_800_100::0125",
           "doc_name": "ADOBE_2016_10K",
           "page": 77,
           "score": 0.0220205686630369
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 222.9
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_06741",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 415.3,
       "retrieved": [
         {
+          "chunk_id": "WALMART_2019_10K::fixed_800_100::0056",
           "doc_name": "WALMART_2019_10K",
           "page": 32,
           "score": 0.02877846790890269
         },
         {
+          "chunk_id": "WALMART_2018_10K::fixed_800_100::0258",
           "doc_name": "WALMART_2018_10K",
           "page": 173,
           "score": 0.025488400488400488
         },
         {
+          "chunk_id": "WALMART_2018_10K::fixed_800_100::0069",
           "doc_name": "WALMART_2018_10K",
           "page": 40,
           "score": 0.02092821513771416
         },
         {
+          "chunk_id": "WALMART_2020_10K::fixed_800_100::0060",
           "doc_name": "WALMART_2020_10K",
           "page": 34,
           "score": 0.02
         },
         {
+          "chunk_id": "WALMART_2020_10K::fixed_800_100::0092",
           "doc_name": "WALMART_2020_10K",
           "page": 55,
           "score": 0.01639344262295082
         }
       ],
       "recall_at_k": 0.5,
-      "reciprocal_rank": 0.2,
-      "latency_ms": 228.8
+      "reciprocal_rank": 0.2
     },
     {
       "id": "financebench_id_07966",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 274.2,
       "retrieved": [
         {
+          "chunk_id": "ACTIVISIONBLIZZARD_2019_10K::fixed_800_100::0150",
           "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
           "page": 100,
           "score": 0.029827662395050816
         },
         {
+          "chunk_id": "ACTIVISIONBLIZZARD_2019_10K::fixed_800_100::0243",
           "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
           "page": 173,
           "score": 0.029726775956284153
         },
         {
+          "chunk_id": "ACTIVISIONBLIZZARD_2019_10K::fixed_800_100::0098",
           "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
           "page": 64,
           "score": 0.028985507246376812
         },
         {
+          "chunk_id": "ACTIVISIONBLIZZARD_2019_10K::fixed_800_100::0140",
           "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
           "page": 91,
           "score": 0.02821939586645469
         },
         {
+          "chunk_id": "ACTIVISIONBLIZZARD_2019_10K::fixed_800_100::0244",
           "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
           "page": 174,
           "score": 0.02792120864410021
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 182.3
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_08135",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 274.4,
       "retrieved": [
         {
+          "chunk_id": "BLOCK_2016_10K::fixed_800_100::0071",
           "doc_name": "BLOCK_2016_10K",
           "page": 45,
           "score": 0.027529761904761904
         },
         {
+          "chunk_id": "AMAZON_2017_10K::fixed_800_100::0065",
           "doc_name": "AMAZON_2017_10K",
           "page": 42,
           "score": 0.02405167674546454
         },
         {
+          "chunk_id": "AMAZON_2017_10K::fixed_800_100::0060",
           "doc_name": "AMAZON_2017_10K",
           "page": 38,
           "score": 0.01639344262295082
         },
         {
+          "chunk_id": "BLOCK_2016_10K::fixed_800_100::0112",
           "doc_name": "BLOCK_2016_10K",
           "page": 75,
           "score": 0.01639344262295082
         },
         {
+          "chunk_id": "AMAZON_2019_10K::fixed_800_100::0059",
           "doc_name": "AMAZON_2019_10K",
           "page": 38,
           "score": 0.016129032258064516
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 173.8
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_10130",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 379.0,
       "retrieved": [
         {
+          "chunk_id": "CORNING_2021_10K::fixed_800_100::0062",
           "doc_name": "CORNING_2021_10K",
           "page": 40,
           "score": 0.0277569392348087
         },
         {
+          "chunk_id": "CORNING_2020_10K::fixed_800_100::0059",
           "doc_name": "CORNING_2020_10K",
           "page": 42,
           "score": 0.02610218048702849
         },
         {
+          "chunk_id": "CORNING_2021_10K::fixed_800_100::0046",
           "doc_name": "CORNING_2021_10K",
           "page": 29,
           "score": 0.019655072743038828
         },
         {
+          "chunk_id": "CORNING_2021_10K::fixed_800_100::0128",
           "doc_name": "CORNING_2021_10K",
           "page": 82,
           "score": 0.01639344262295082
         },
         {
+          "chunk_id": "CORNING_2020_10K::fixed_800_100::0135",
           "doc_name": "CORNING_2020_10K",
           "page": 94,
           "score": 0.016129032258064516
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 253.8
+      "reciprocal_rank": 0.0
     },
     {
       "id": "financebench_id_10420",
       "question_type": "metrics-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 365.3,
       "retrieved": [
         {
+          "chunk_id": "WALMART_2019_10K::fixed_800_100::0055",
           "doc_name": "WALMART_2019_10K",
           "page": 32,
           "score": 0.032266458495966696
         },
         {
+          "chunk_id": "WALMART_2018_10K::fixed_800_100::0067",
           "doc_name": "WALMART_2018_10K",
           "page": 39,
           "score": 0.031754032258064516
         },
         {
+          "chunk_id": "WALMART_2020_10K::fixed_800_100::0058",
           "doc_name": "WALMART_2020_10K",
           "page": 33,
           "score": 0.03057889822595705
         },
         {
+          "chunk_id": "WALMART_2018_10K::fixed_800_100::0066",
           "doc_name": "WALMART_2018_10K",
           "page": 38,
           "score": 0.02817460317460317
         },
         {
+          "chunk_id": "WALMART_2020_10K::fixed_800_100::0057",
           "doc_name": "WALMART_2020_10K",
           "page": 33,
           "score": 0.028125
         }
       ],
       "recall_at_k": 0.0,
-      "reciprocal_rank": 0.0,
-      "latency_ms": 211.7
+      "reciprocal_rank": 0.0
     }
   ]
 }
