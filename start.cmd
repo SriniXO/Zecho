@@ -1,5 +1,5 @@
 @echo off
-REM LedgerTrace: start Qdrant (Docker), then the React frontend and the FastAPI backend as two
+REM Zecho: start Qdrant (Docker), then the React frontend and the FastAPI backend as two
 REM subprocesses in this same terminal (their logs are interleaved).
 REM Start Docker Desktop first. Ctrl+C stops the frontend and the backend, then the Qdrant container.
 REM If Windows then asks "Terminate batch job (Y/N)?", either answer is fine: everything is already stopped.

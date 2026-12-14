@@ -1,4 +1,4 @@
-# LedgerTrace TODO: phases for 2 people
+# Zecho TODO: phases for 2 people
 
 | Person | GitHub | Owns (code) |
 |---|---|---|
@@ -279,7 +279,7 @@ Nothing was removed or changed for the week-1 packages. Optional, in your own `.
 
 **2026-12-12: commit, merge with A, first live `/ask` checks**
 - Phases 3–5 committed (`332bc22`), then merged with A's A2.4/A2.5 commits (`35a1496`); see the merge note at the end of the A notes. Full suite after the merge: **166 passed, 1 skipped** (agent tests included).
-- **Env:** the code runs in the conda env `rbac`. The env `ledgertrace` (the name in `environment.yml` / CLAUDE.md) is missing `qdrant-client` and `langgraph`: run `conda env update -f backend/environment.yml` before using it.
+- **Env:** the code runs in the conda env `rbac`. The env `Zecho` (the name in `environment.yml` / CLAUDE.md) is missing `qdrant-client` and `langgraph`: run `conda env update -f backend/environment.yml` before using it.
 - `/ask` live checks (config `04_hybrid_rerank_filter`, tune questions only):
   - PepsiCo 8-K credit agreement (`financebench_id_00705`): **correct**, $400M increase, cites `PEPSICO_2023_8K_dated-2023-05-30` p1 (five-year agreement, not the 364-day one).
   - Costco FY2021 total assets (`financebench_id_04209`, gold $59,268M, p37): **abstained**. Right filing (filter works), but the balance sheet page is not in the top 5 (got p40, 35, 46, 36, 18): fixed chunks of a scrambled table lose to prose. A good before/after example for row 5 (table chunks).

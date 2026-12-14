@@ -2,9 +2,9 @@
 
 Guidance for Claude Code (and human contributors) working in this repository.
 
-## Project: LedgerTrace
+## Project: Zecho
 
-LedgerTrace (working name in the original proposal: *FilingLens*) is a retrieval-augmented generation (RAG)
+Zecho (working name in the original proposal: *FilingLens*) is a retrieval-augmented generation (RAG)
 system that answers natural-language questions over SEC filings (10-K, 10-Q, 8-K, earnings releases)
 with **page-level citations** and **measured accuracy**. It uses only pre-trained models: no fine-tuning.
 
@@ -20,7 +20,7 @@ with **page-level citations** and **measured accuracy**. It uses only pre-traine
 - Finding one figure in a 300-page filing by hand takes 10 to 20 minutes.
 - General-purpose chatbots answer fast but often give wrong numbers, figures from the wrong fiscal year,
   or claims with no source.
-- LedgerTrace answers in seconds, cites the exact page for every claim, does arithmetic in Python rather
+- Zecho answers in seconds, cites the exact page for every claim, does arithmetic in Python rather
   than in the LLM, checks that every number in the answer appears in the evidence, and **abstains instead
   of guessing**. Its accuracy is reported against a public benchmark, so users know how far to trust it.
 
@@ -136,7 +136,7 @@ backend/
   eval/              run_eval.py, configs/ (one YAML per ablation row), results/
   scripts/           download_data, make_splits, parse_pdfs, check_evidence_pages
   tests/
-  environment.yml    conda env "ledgertrace"
+  environment.yml    conda env "Zecho"
 frontend/            React + Tailwind (Ask page, Eval Results page); not created yet
 data/
   raw/               FinanceBench .jsonl files (git-ignored, downloaded)
@@ -158,7 +158,7 @@ Run from `backend/` with the conda env:
 
 ```
 conda env create -f environment.yml        # first time only
-conda activate ledgertrace
+conda activate Zecho
 python -m scripts.download_data            # FinanceBench files + the 84 needed PDFs
 python -m scripts.make_splits              # 50 tune / 100 held-out (already committed)
 python -m scripts.parse_pdfs               # page text -> data/processed/

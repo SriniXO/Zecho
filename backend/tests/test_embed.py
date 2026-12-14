@@ -63,7 +63,7 @@ def test_bad_shard_rejected(tmp_path):
         EmbeddingCache(root=tmp_path)
 
 
-@pytest.mark.skipif(not os.getenv("LEDGERTRACE_MODEL_TESTS"), reason="loads bge-m3 (~2 min on CPU); set LEDGERTRACE_MODEL_TESTS=1")
+@pytest.mark.skipif(not os.getenv("Zecho_MODEL_TESTS"), reason="loads bge-m3 (~2 min on CPU); set Zecho_MODEL_TESTS=1")
 def test_real_bge_m3(tmp_path):
     cache = EmbeddingCache(root=tmp_path)
     revenue = "Net sales increased 3.5% to $32.8 billion in 2018, driven by organic growth."

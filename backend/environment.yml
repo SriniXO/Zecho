@@ -1,8 +1,8 @@
 # Conda environment for the backend.
 #   conda env create -f backend/environment.yml
-#   conda activate ledgertrace
+#   conda activate Zecho
 # Packages are added as each week's work needs them (retrieval, LLM, agent, API).
-name: ledgertrace
+name: Zecho
 channels:
   - conda-forge
 dependencies:

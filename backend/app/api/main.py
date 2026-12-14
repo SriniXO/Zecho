@@ -1,4 +1,4 @@
-"""LedgerTrace FastAPI app.
+"""Zecho FastAPI app.
 
 Run from backend/:  uvicorn app.api.main:app --reload
 Interactive docs:   http://localhost:8000/docs
@@ -23,7 +23,7 @@ from app.llm.answer import answer
 from app.llm.client import LLMConfigError, complete
 from app.retrieval.search import retrieve
 
-app = FastAPI(title="LedgerTrace API", version="0.1.0")
+app = FastAPI(title="Zecho API", version="0.1.0")
 
 PING_PROMPT = "Reply with exactly one word: pong"
 CONFIGS_DIR = config.REPO_ROOT / "backend" / "eval" / "configs"

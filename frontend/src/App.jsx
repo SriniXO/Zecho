@@ -103,7 +103,7 @@ export default function App() {
       <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
           <div>
-            <h1 className="text-base font-semibold tracking-tight">LedgerTrace</h1>
+            <h1 className="text-base font-semibold tracking-tight">Zecho</h1>
             <p className="text-xs text-neutral-500">Answers from SEC filings, with page citations</p>
           </div>
           <div className="flex items-center gap-4">
