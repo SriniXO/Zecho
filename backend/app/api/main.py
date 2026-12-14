@@ -6,10 +6,12 @@ Interactive docs:   http://localhost:8000/docs
 
 from __future__ import annotations
 
+import logging
 import os
 import re
+import threading
 import time
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, contextmanager
 
 import groq
 import yaml
@@ -23,12 +25,39 @@ from app.llm.answer import answer
 from app.llm.client import LLMConfigError, complete
 from app.retrieval.search import retrieve
 
-app = FastAPI(title="Zecho API", version="0.1.0")
-
 PING_PROMPT = "Reply with exactly one word: pong"
 CONFIGS_DIR = config.REPO_ROOT / "backend" / "eval" / "configs"
-ASK_CONFIG = os.getenv("ASK_CONFIG", "04_hybrid_rerank_filter")  # retrieval + LLM settings /ask uses by default
+# Retrieval + LLM settings /ask uses by default. 08 = row 6's chunks with dense search + filter, no reranker:
+# retrieval ~0.2 s instead of ~20-45 s on a laptop CPU, tune Recall@5 0.47 (row 4: 0.43, row 6: 0.49).
+# Pass "config": "06_contextual_prefix" in a request (or set ASK_CONFIG) for the reranked setting.
+ASK_CONFIG = os.getenv("ASK_CONFIG", "08_fast_dense_filter")
 _CONFIG_NAME = re.compile(r"^[\w-]+$")
+log = logging.getLogger(__name__)
+
+
+def warm_up(name: str = ASK_CONFIG) -> None:
+    """Load the models the default config needs, so the first question is not ~30 s slower than the rest."""
+    try:
+        from app.retrieval import rerank
+        from app.retrieval.embed import load_model
+
+        load_model()
+        cfg = yaml.safe_load((CONFIGS_DIR / f"{name}.yaml").read_text(encoding="utf-8"))
+        if cfg.get("retrieval", {}).get("reranker"):
+            rerank.load_model()
+        log.info("models loaded for %s", name)
+    except Exception:  # noqa: BLE001 - a failed warm-up only means the first question loads them
+        log.exception("warm-up failed; models load on the first question instead")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if os.getenv("ASK_WARMUP", "1") != "0":  # ASK_WARMUP=0 turns it off (TestClient without `with` skips it)
+        threading.Thread(target=warm_up, daemon=True).start()  # in the background: /health answers at once
+    yield
+
+
+app = FastAPI(title="Zecho API", version="0.1.0", lifespan=lifespan)
 
 
 class HealthResponse(BaseModel):

@@ -1,0 +1,17 @@
+# Not an ablation row: the fast setting for the live /ask page. Row 6's chunks (section chunks with a
+# contextual prefix) with dense search + metadata filter only: no BM25 and no reranker, so retrieval
+# takes ~0.1 s instead of ~45 s on a laptop CPU.
+retriever: real
+retrieval:                         # passed to retrieve() as cfg; keys owned by A
+  chunking: section_800_100
+  dense: true
+  bm25: false
+  reranker: false
+  metadata_filter: true
+  contextual_prefix: true
+  top_k: 5
+llm:
+  model: openai/gpt-oss-20b        # pinned Groq model ID (Groq retires models: check the console)
+  judge_model: openai/gpt-oss-20b
+  max_tokens: 2048
+agent: false

@@ -82,7 +82,9 @@ def test_ask_returns_answer_citations_and_sources(client, fake_pipeline):
     assert body["citations"] == [{"doc_name": "3M_2018_10K", "page": 59, "page_label": 60}]
     assert body["sources"][0]["n"] == 1 and body["sources"][0]["text"].startswith("Purchases")
     assert body["config"] == main.ASK_CONFIG and body["agent"] is False and body["route"] is None
-    assert fake_pipeline["retrieval_cfg"]["reranker"] is True  # default config is row 4
+    # default config is the fast one: row 6's chunks, dense + filter, no reranker
+    rc = fake_pipeline["retrieval_cfg"]
+    assert rc["reranker"] is False and rc["dense"] is True and rc["metadata_filter"] is True and rc["contextual_prefix"] is True
 
 
 def test_ask_with_agent(client, monkeypatch):
@@ -122,3 +124,15 @@ def test_ask_when_qdrant_is_down_is_503(client, monkeypatch):
 
 def test_ask_is_post_only(client):
     assert client.get("/ask").status_code == 405
+
+
+def test_warm_up_loads_the_embedding_model_only_for_the_fast_default(monkeypatch):
+    from app.retrieval import embed, rerank
+
+    loaded = []
+    monkeypatch.setattr(embed, "load_model", lambda: loaded.append("bge-m3"))
+    monkeypatch.setattr(rerank, "load_model", lambda: loaded.append("reranker"))
+    main.warm_up("08_fast_dense_filter")
+    assert loaded == ["bge-m3"]
+    main.warm_up("06_contextual_prefix")
+    assert loaded == ["bge-m3", "bge-m3", "reranker"]
