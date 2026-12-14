@@ -34,10 +34,20 @@ CONFIGS_DIR = config.REPO_ROOT / "backend" / "eval" / "configs"
 ASK_CONFIG = os.getenv("ASK_CONFIG", "08_fast_dense_filter")
 _CONFIG_NAME = re.compile(r"^[\w-]+$")
 log = logging.getLogger(__name__)
+WARMUP_WAIT_S = 180  # longest a question waits for the warm-up before loading the models itself
+
+# Set when the warm-up has finished (or failed). A question that arrives earlier waits for it, instead of
+# loading a second copy of the models in parallel (twice the memory, slower for both).
+_models_ready = threading.Event()
+_warming_up = False
+
+
+def models_ready() -> bool:
+    return not _warming_up or _models_ready.is_set()
 
 
 def warm_up(name: str = ASK_CONFIG) -> None:
-    """Load the models the default config needs, so the first question is not ~30 s slower than the rest."""
+    """Load the models the default config needs, so the first question is not ~20 s slower than the rest."""
     try:
         from app.retrieval import rerank
         from app.retrieval.embed import load_model
@@ -49,12 +59,22 @@ def warm_up(name: str = ASK_CONFIG) -> None:
         log.info("models loaded for %s", name)
     except Exception:  # noqa: BLE001 - a failed warm-up only means the first question loads them
         log.exception("warm-up failed; models load on the first question instead")
+    finally:
+        _models_ready.set()
+
+
+def start_warm_up() -> None:
+    """Load the models in the background: /health answers at once and reports ``ready`` when done."""
+    global _warming_up
+    _warming_up = True
+    _models_ready.clear()
+    threading.Thread(target=warm_up, daemon=True).start()
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     if os.getenv("ASK_WARMUP", "1") != "0":  # ASK_WARMUP=0 turns it off (TestClient without `with` skips it)
-        threading.Thread(target=warm_up, daemon=True).start()  # in the background: /health answers at once
+        start_warm_up()
     yield
 
 
@@ -66,6 +86,7 @@ class HealthResponse(BaseModel):
     llm_provider: str | None  # groq, nebius, openai, ...; None when no usable key is set
     llm_model: str
     llm_key_set: bool
+    ready: bool = True  # False while the models are still loading after startup (~20 s)
 
 
 class LLMTestResponse(BaseModel):
@@ -148,7 +169,8 @@ def load_ask_config(name: str) -> dict:
 def health() -> HealthResponse:
     """Server is up. Makes no LLM call."""
     provider, key_set = describe()
-    return HealthResponse(status="ok", llm_provider=provider, llm_model=model_name(), llm_key_set=key_set)
+    return HealthResponse(status="ok", llm_provider=provider, llm_model=model_name(), llm_key_set=key_set,
+                          ready=models_ready())
 
 
 @app.get("/llm/test", response_model=LLMTestResponse)
@@ -165,7 +187,9 @@ def ask(req: AskRequest) -> AskResponse:
     name = req.config or ASK_CONFIG
     cfg = load_ask_config(name)
     llm = cfg.get("llm", {})
-    start = time.perf_counter()
+    start = time.perf_counter()  # latency includes any wait for the warm-up
+    if not models_ready():
+        _models_ready.wait(WARMUP_WAIT_S)
     route = None
     with upstream_errors():
         if req.agent:

@@ -137,3 +137,23 @@ def test_warm_up_loads_the_embedding_model_only_for_the_fast_default(monkeypatch
     assert loaded == ["bge-m3"]
     main.warm_up("06_contextual_prefix")
     assert loaded == ["bge-m3", "bge-m3", "reranker"]
+
+
+def test_health_reports_ready_only_after_the_warm_up(monkeypatch):
+    import threading
+
+    from app.retrieval import embed
+
+    release = threading.Event()
+    monkeypatch.setattr(embed, "load_model", lambda: release.wait(5))  # a model load that we finish by hand
+    main.start_warm_up()
+    try:
+        assert main.models_ready() is False
+        assert TestClient(main.app).get("/health").json()["ready"] is False
+        release.set()
+        assert main._models_ready.wait(5)
+        assert TestClient(main.app).get("/health").json()["ready"] is True
+    finally:
+        release.set()
+        main._models_ready.set()
+        monkeypatch.setattr(main, "_warming_up", False)
