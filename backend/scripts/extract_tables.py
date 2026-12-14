@@ -3,7 +3,7 @@
 One line per page that has a table: {"page": n, "items": [...]} (see app/ingest/tables.py).
 Resumable: filings already done are skipped (pass --force to redo). ~0.3 s a page on CPU.
 
-Usage (from backend/):  python -m scripts.extract_tables [--workers 4] [--force]
+Usage (from backend/):  python -m scripts.extract_tables [--workers 1] [--force]   (low RAM: 1 worker, fresh process per filing)
 """
 
 import argparse
@@ -21,7 +21,11 @@ from app.ingest.tables import page_items
 TABLES_DIR = PROCESSED_DIR / "tables"
 
 
+STORE_MAX_BYTES = 64 * 1024 * 1024  # PyMuPDF object cache; the default (256 MB) grows per worker
+
+
 def extract(doc_name: str) -> tuple[str, int, int]:
+    pymupdf.TOOLS.store_maxsize = STORE_MAX_BYTES
     out = TABLES_DIR / f"{doc_name}.jsonl"
     tmp = out.with_suffix(".jsonl.part")
     pages = tables = 0
@@ -32,13 +36,14 @@ def extract(doc_name: str) -> tuple[str, int, int]:
                 pages += 1
                 tables += sum(it["type"] == "table" for it in items)
                 f.write(json.dumps({"page": i, "items": items}, ensure_ascii=False) + "\n")
+            pymupdf.TOOLS.store_shrink(100)  # empty the cache after each page: keeps memory flat
     tmp.replace(out)
     return doc_name, pages, tables
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=1, help="parallel filings; each needs ~0.5-1.5 GB RAM")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
 
@@ -47,7 +52,8 @@ def main() -> int:
     todo = [d for d in docs if args.force or not (TABLES_DIR / f"{d}.jsonl").exists()]
     print(f"{len(docs) - len(todo)} filings already done, {len(todo)} to go")
     start = time.time()
-    with ProcessPoolExecutor(args.workers) as pool:
+    # a fresh process per filing: everything a filing used is returned to the OS when it finishes
+    with ProcessPoolExecutor(args.workers, max_tasks_per_child=1) as pool:
         futures = [pool.submit(extract, d) for d in todo]
         for n, fut in enumerate(as_completed(futures), 1):
             name, pages, tables = fut.result()
