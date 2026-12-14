@@ -15,6 +15,7 @@ sparse ``bm25`` (A3.1, see bm25.py), holds each chunk's BM25 term weights; Qdran
 import uuid
 from collections.abc import Callable, Iterable
 
+import numpy as np
 from qdrant_client import QdrantClient, models
 
 from app.config import QDRANT_URL
@@ -73,6 +74,32 @@ def index_chunks(client: QdrantClient, name: str, chunks: list[dict], cache: Emb
         if progress:
             progress(start + len(batch), len(chunks))
     return len(chunks)
+
+
+def check_collection(client: QdrantClient, name: str, chunks: list[dict], cache: EmbeddingCache,
+                     sample: int = 50) -> str | None:
+    """Why the collection needs (re)building, or None if it is complete and its vectors are intact.
+
+    Compares the point count, then ``sample`` stored dense vectors with the cache: a Qdrant storage
+    folder bind-mounted from Windows came back from every restart with all vectors zeroed (payloads
+    intact), which makes search silently random, so the count alone is not enough.
+    """
+    if not client.collection_exists(name):
+        return "missing"
+    count = client.count(name, exact=True).count
+    if count != len(chunks):
+        return f"{count} points, expected {len(chunks)}"
+    step = max(1, len(chunks) // sample)
+    picked = chunks[::step][:sample]
+    points = client.retrieve(name, ids=[point_id(c["chunk_id"]) for c in picked], with_vectors=[DENSE])
+    stored = {p.id: p.vector[DENSE] for p in points}
+    for c in picked:
+        vec = stored.get(point_id(c["chunk_id"]))
+        if vec is None:
+            return f"chunk {c['chunk_id']} missing"
+        if float(np.dot(vec, cache.get(c["text"]))) < 0.999:
+            return "stored vectors differ from the cache (zeroed after a restart?)"
+    return None
 
 
 def _points(chunks: Iterable[dict], cache: EmbeddingCache, avg_len: float):

@@ -58,3 +58,24 @@ def test_missing_vectors_fail_loudly(tmp_path):
         assert "no cached vector" in str(e)
     else:
         raise AssertionError("expected ValueError")
+
+
+def test_check_collection_finds_missing_short_and_zeroed(tmp_path):
+    from app.retrieval.index import check_collection
+
+    client = QdrantClient(":memory:")
+    chunks = make_chunks(12)
+    cache, _ = filled_cache(tmp_path, chunks)
+    assert check_collection(client, "c", chunks, cache) == "missing"
+
+    create_collection(client, "c")
+    index_chunks(client, "c", chunks[:10], cache)
+    assert check_collection(client, "c", chunks, cache) == "10 points, expected 12"
+
+    index_chunks(client, "c", chunks, cache)
+    assert check_collection(client, "c", chunks, cache, sample=5) is None
+
+    # what a Windows bind mount did after a Qdrant restart: points and payloads kept, vectors zeroed
+    client.update_vectors("c", points=[models.PointVectors(id=point_id(c["chunk_id"]), vector={DENSE: [0.0] * DIM})
+                                       for c in chunks])
+    assert "differ from the cache" in check_collection(client, "c", chunks, cache)
