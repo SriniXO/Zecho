@@ -64,8 +64,8 @@ Task IDs: `A2.3` = person A, phase 2, task 3. Use them in commit messages and PR
 ### Phase 3: hybrid search and reranking
 - [x] A3.1 BM25 sparse vectors in Qdrant
 - [x] A3.2 RRF fusion of dense + BM25 → row 2 retrieval scores
-- [ ] A3.3 bge-reranker-v2-m3 over top 30–50 → keep 5 → row 3 retrieval scores (code done; score run pending)
-- [ ] A3.4 Metadata filters: company + period from the question → row 4 retrieval scores (code done; score run pending)
+- [x] A3.3 bge-reranker-v2-m3 over top 30–50 → keep 5 → row 3 retrieval scores (tune Recall@5 0.420, MRR 0.321)
+- [x] A3.4 Metadata filters: company + period from the question → row 4 retrieval scores (tune Recall@5 0.430, MRR 0.344)
 - [x] A3.5 Save 5 retrieval failures per row (wrong page / wrong year)
 
 ### Phase 4: table-aware chunking
@@ -193,6 +193,20 @@ Nothing was removed or changed for the week-1 packages. Optional, in your own `.
     - `scripts/embed_chunks.py`: `--chunks` takes several files; `--export` writes only the missing unique texts to `data/processed/chunks/to_embed.jsonl`, the file to upload. The notebook now takes any `.jsonl` (first one found) and names the shard `shard_colab_{file}.npz`.
     - Tune scores (retrieval only, hybrid + reranker + filter): row 5 **0.410 / 0.321**, row 6 **0.490 / 0.345** (row 1 dense 0.380 / 0.288). Rows 3-4 still to run.
   - **Qdrant storage bug found and fixed (shared file, for B):** with the storage on a Windows folder (bind mount, my `QDRANT_STORAGE_DIR=D:/...`), every Qdrant restart turned all stored vectors into zeros (points and payloads survived). Search then returns filings in id order (Activision, Adobe, ...) and recall drops to ~0, with no error. My `chunks_fixed_800_100` was broken this way after row 1 (row 1's scores are from before). `docker-compose.yml` now uses a Docker named volume `qdrant_data` (inside Docker's disk) instead of `${QDRANT_STORAGE_DIR:-./qdrant_storage}`; `QDRANT_STORAGE_DIR` is gone from README. Checked: rebuild, restart Qdrant, stored vectors still equal the cache (cosine 1.0). **B: after pulling, run `docker compose up -d qdrant` and rebuild every collection with `build_index --recreate`** (the old folder is no longer used; delete it when you like). If your scores look near zero, check this first.
+  - A3.3-A3.4 done (2026-12-14): rows 3-4 scored on tune after the Qdrant fix, one row at a time (the reranker needs ~4 GB RAM). Row 2 rerun too: same score (0.320 / 0.245), so it was not hit by the zero-vector bug.
+    - Ablation (tune, retrieval only, Recall@5 / MRR):
+
+      | Row | Adds | Recall@5 | MRR |
+      |---|---|---|---|
+      | 1 | dense | 0.380 | 0.288 |
+      | 2 | + BM25 (RRF) | 0.320 | 0.245 |
+      | 3 | + reranker | 0.420 | 0.321 |
+      | 4 | + metadata filter | 0.430 | 0.344 |
+      | 5 | + section chunks, tables whole | 0.410 | 0.321 |
+      | 6 | + contextual prefix | **0.490** | **0.345** |
+
+    - Reading: BM25 alone in the fusion hurts (long questions with format instructions); the reranker recovers it; the filter adds a little; section chunks alone are about even with row 4 (1 question in 50); the prefix is the largest single gain. Row 6 is the best retrieval setup for the agent (row 7).
+    - Memory: rows 3-4 and 5-6 were each stopped once by low RAM (bge-m3 + reranker ~4 GB, Docker ~2.7 GB, browser); Windows grew the pagefile to 17.7 GB and C: dropped to 0.2 GB free. A reboot fixed it; the Qdrant vectors survived it (named volume works).
   - For B: CLAUDE.md's line "11 match only weakly because they sit on tables, where PyMuPDF text order is scrambled" should say they match weakly because FinanceBench snippets lost their spaces. I have not edited CLAUDE.md.
 - Phase 5, agent support (A5.1–A5.2):
   - `retrieve(question, cfg, filters={...}, exclude=[chunk_id])`: `filters` from the router (`doc_names`, or `company` + `years` + `quarter`) replaces the question filters; `exclude` skips chunks already used.
