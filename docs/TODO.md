@@ -81,7 +81,7 @@ Task IDs: `A2.3` = person A, phase 2, task 3. Use them in commit messages and PR
 ### Phase 6: frontend and packaging
 - [ ] A6.1 (postponed) React + Tailwind Ask page: question → answer with page citations
 - [ ] A6.2 (postponed) Eval Results page: ablation table from `eval/results/`
-- [ ] A6.3 Index build documented and reproducible in one command
+- [x] A6.3 Index build documented and reproducible in one command (`python -m scripts.build_all`)
 
 ### A notes
 
@@ -207,6 +207,8 @@ Nothing was removed or changed for the week-1 packages. Optional, in your own `.
 
     - Reading: BM25 alone in the fusion hurts (long questions with format instructions); the reranker recovers it; the filter adds a little; section chunks alone are about even with row 4 (1 question in 50); the prefix is the largest single gain. Row 6 is the best retrieval setup for the agent (row 7).
     - Memory: rows 3-4 and 5-6 were each stopped once by low RAM (bge-m3 + reranker ~4 GB, Docker ~2.7 GB, browser); Windows grew the pagefile to 17.7 GB and C: dropped to 0.2 GB free. A reboot fixed it; the Qdrant vectors survived it (named volume works).
+  - A6.3 done (2026-12-14): `python -m scripts.build_all` (from `backend/`, Qdrant running) runs the 6 steps (download, parse, tables, 3 chunk files, vectors, 3 Qdrant collections), each as its own process, skipping what is done. `--status` reports and changes nothing; `--only NAME` builds one chunking; `--cpu-embed` embeds on CPU. Missing vectors: it exports `to_embed.jsonl` for the GPU notebook and exits 2 (builds the collections that are complete first). A collection is rebuilt only if missing, wrong count, or its stored vectors differ from the cache: `index.check_collection()` samples 50 points, so the zero-vector bug is caught and repaired, not just reported. Checked on this laptop: all 6 steps "done"; deleted `chunks_fixed_800_100` -> rebuilt and re-checked in 35 s. Test: `test_check_collection_finds_missing_short_and_zeroed`. README "Build the Data and Index" rewritten around it (shared file). Suite: 125 passed, 1 skipped.
+    - For B: CLAUDE.md's Commands block still lists the single steps; `build_all` could replace them there (not edited: shared file).
   - For B: CLAUDE.md's line "11 match only weakly because they sit on tables, where PyMuPDF text order is scrambled" should say they match weakly because FinanceBench snippets lost their spaces. I have not edited CLAUDE.md.
 - Phase 5, agent support (A5.1–A5.2):
   - `retrieve(question, cfg, filters={...}, exclude=[chunk_id])`: `filters` from the router (`doc_names`, or `company` + `years` + `quarter`) replaces the question filters; `exclude` skips chunks already used.
