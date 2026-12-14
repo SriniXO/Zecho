@@ -1,9 +1,10 @@
-"""Groq chat model wrapper.
+"""LLM chat wrapper for any OpenAI-compatible provider (Groq, Nebius, OpenAI, OpenRouter, ...).
 
+- The provider, key and model come from the repo-root .env: see ``app/llm/providers.py``.
 - Temperature 0 by default.
 - Every response is cached on disk, keyed by model, prompt and settings, so reruns cost no tokens.
-- HTTP 429 (rate limit) and 5xx errors are retried with exponential backoff by the Groq SDK
-  (`max_retries`), which also honours Groq's `retry-after` header.
+- HTTP 429 (rate limit) and 5xx errors are retried with exponential backoff by the OpenAI SDK
+  (``max_retries``), which also honours the provider's ``retry-after`` header.
 """
 
 from __future__ import annotations
@@ -15,13 +16,12 @@ from dataclasses import asdict, dataclass
 from functools import lru_cache
 
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_groq import ChatGroq
+from langchain_openai import ChatOpenAI
 
 from app import config
+from app.llm.providers import LLMConfigError, LLMSettings, model_name, resolve
 
-
-class LLMConfigError(RuntimeError):
-    """The LLM cannot be called because of local setup (e.g. no API key)."""
+__all__ = ["LLMConfigError", "LLMResult", "complete"]
 
 
 @dataclass
@@ -43,15 +43,14 @@ def _cache_key(model: str, system: str | None, prompt: str, temperature: float, 
 
 
 @lru_cache(maxsize=8)
-def _chat_model(model: str, temperature: float, max_tokens: int) -> ChatGroq:
-    if not config.GROQ_API_KEY:
-        raise LLMConfigError("GROQ_API_KEY is not set. Add your own key to the repo-root .env file.")
-    return ChatGroq(
+def _chat_model(settings: LLMSettings, model: str, temperature: float, max_tokens: int) -> ChatOpenAI:
+    return ChatOpenAI(
         model=model,
         temperature=temperature,
         max_tokens=max_tokens,
         max_retries=config.LLM_MAX_RETRIES,
-        api_key=config.GROQ_API_KEY,
+        api_key=settings.api_key,
+        base_url=settings.base_url,
     )
 
 
@@ -64,8 +63,12 @@ def complete(
     max_tokens: int = 512,
     use_cache: bool = True,
 ) -> LLMResult:
-    """Send one prompt to Groq and return the answer, reading and writing the disk cache."""
-    model = model or config.GROQ_MODEL
+    """Send one prompt to the configured LLM and return the answer, reading and writing the disk cache.
+
+    Cached answers need no key, so eval reruns work offline. The cache key holds the model, not the
+    provider: the same open model at temperature 0 gives the same answer wherever it runs.
+    """
+    model = model_name(model)
     cache_file = config.LLM_CACHE_DIR / f"{_cache_key(model, system, prompt, temperature, max_tokens)}.json"
 
     if use_cache and cache_file.exists():
@@ -76,7 +79,7 @@ def complete(
 
     messages = ([SystemMessage(system)] if system else []) + [HumanMessage(prompt)]
     start = time.perf_counter()
-    reply = _chat_model(model, temperature, max_tokens).invoke(messages)
+    reply = _chat_model(resolve(), model, temperature, max_tokens).invoke(messages)
     latency_ms = round((time.perf_counter() - start) * 1000, 1)
 
     usage = reply.usage_metadata or {}

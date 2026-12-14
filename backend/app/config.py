@@ -22,9 +22,7 @@ FINANCEBENCH_RAW_URL = "https://raw.githubusercontent.com/patronus-ai/financeben
 
 QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
 
-# LLM: Groq (free tier). Each team member uses their own key in their own .env.
-# Groq retires models: check current IDs at console.groq.com and pin the ID in each eval config.
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+# LLM: any OpenAI-compatible provider (Groq, Nebius, OpenAI, OpenRouter, ...). Each team member uses their
+# own key in their own .env (LLM_API_KEY, LLM_PROVIDER, LLM_BASE_URL, LLM_MODEL): see app/llm/providers.py.
 LLM_MAX_RETRIES = int(os.getenv("LLM_MAX_RETRIES", "5"))  # retries with backoff on HTTP 429 / 5xx
 LLM_CACHE_DIR = REPO_ROOT / ".cache" / "llm"  # one JSON file per (model, prompt, settings)

@@ -22,7 +22,7 @@ dependencies:
       - langchain-huggingface>=0.1
       - qdrant-client>=1.13,<1.14   # match the Qdrant server in docker-compose.yml (v1.13.4)
       # LLM + API
-      - langchain-groq>=0.2
+      - langchain-openai>=1.0   # LLM client for any OpenAI-compatible provider (Groq, Nebius, OpenAI, ...)
       - langgraph>=1.0   # agent (B5)
       - fastapi>=0.115
       - uvicorn[standard]>=0.30

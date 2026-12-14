@@ -13,7 +13,7 @@ import threading
 import time
 from contextlib import asynccontextmanager, contextmanager
 
-import groq
+import openai
 import yaml
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -23,6 +23,7 @@ from app import config
 from app.agent import run_agent
 from app.llm.answer import answer
 from app.llm.client import LLMConfigError, complete
+from app.llm.providers import describe, model_name
 from app.retrieval.search import retrieve
 
 PING_PROMPT = "Reply with exactly one word: pong"
@@ -62,6 +63,7 @@ app = FastAPI(title="Zecho API", version="0.1.0", lifespan=lifespan)
 
 class HealthResponse(BaseModel):
     status: str
+    llm_provider: str | None  # groq, nebius, openai, ...; None when no usable key is set
     llm_model: str
     llm_key_set: bool
 
@@ -109,19 +111,23 @@ class AskResponse(BaseModel):
     latency_ms: float
 
 
+def _provider() -> str:
+    return describe()[0] or "LLM"
+
+
 @contextmanager
 def upstream_errors():
-    """Turn Groq and Qdrant failures into clear HTTP errors."""
+    """Turn LLM provider and Qdrant failures into clear HTTP errors."""
     try:
         yield
     except LLMConfigError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
-    except groq.RateLimitError as exc:
-        raise HTTPException(status_code=429, detail="Groq rate limit hit after retries; try again later.") from exc
-    except groq.APIStatusError as exc:
-        raise HTTPException(status_code=502, detail=f"Groq API error {exc.status_code}: {exc.message}") from exc
-    except groq.APIConnectionError as exc:
-        raise HTTPException(status_code=502, detail="Could not reach the Groq API.") from exc
+    except openai.RateLimitError as exc:
+        raise HTTPException(status_code=429, detail=f"{_provider()} rate limit hit after retries; try again later.") from exc
+    except openai.APIStatusError as exc:
+        raise HTTPException(status_code=502, detail=f"{_provider()} API error {exc.status_code}: {exc.message}") from exc
+    except openai.APIConnectionError as exc:
+        raise HTTPException(status_code=502, detail=f"Could not reach the {_provider()} API.") from exc
     except (ResponseHandlingException, UnexpectedResponse) as exc:
         raise HTTPException(status_code=503, detail="Qdrant is not reachable or the index is missing; "
                                                     "run `docker compose up -d qdrant` and build the index.") from exc
@@ -141,12 +147,13 @@ def load_ask_config(name: str) -> dict:
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     """Server is up. Makes no LLM call."""
-    return HealthResponse(status="ok", llm_model=config.GROQ_MODEL, llm_key_set=bool(config.GROQ_API_KEY))
+    provider, key_set = describe()
+    return HealthResponse(status="ok", llm_provider=provider, llm_model=model_name(), llm_key_set=key_set)
 
 
 @app.get("/llm/test", response_model=LLMTestResponse)
 def llm_test() -> LLMTestResponse:
-    """Check the AI (Groq LLM) is reachable: sends one tiny prompt to Groq, never from the cache."""
+    """Check the LLM is reachable: sends one tiny prompt to the configured provider, never from the cache."""
     with upstream_errors():
         result = complete(PING_PROMPT, use_cache=False)
     return LLMTestResponse(reachable=True, model=result.model, reply=result.text, latency_ms=result.latency_ms)
@@ -178,7 +185,7 @@ def ask(req: AskRequest) -> AskResponse:
         config=name,
         agent=req.agent,
         route=route,
-        model=llm.get("model") or config.GROQ_MODEL,
+        model=model_name(llm.get("model")),
         cached=a.cached,
         latency_ms=round((time.perf_counter() - start) * 1000, 1),
     )

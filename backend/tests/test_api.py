@@ -1,4 +1,4 @@
-"""API tests. No real LLM calls: the Groq wrapper is replaced with a fake."""
+"""API tests. No real LLM calls: the LLM wrapper is replaced with a fake."""
 
 import pytest
 from fastapi.testclient import TestClient
@@ -18,6 +18,7 @@ def test_health(client):
     body = r.json()
     assert body["status"] == "ok"
     assert isinstance(body["llm_key_set"], bool)
+    assert "llm_provider" in body
 
 
 def test_llm_test_reachable(client, monkeypatch):
@@ -31,17 +32,17 @@ def test_llm_test_reachable(client, monkeypatch):
     r = client.get("/llm/test")
     assert r.status_code == 200
     assert r.json() == {"reachable": True, "model": "fake-model", "reply": "pong", "latency_ms": 12.3}
-    assert seen == {"prompt": main.PING_PROMPT, "use_cache": False}  # must really call Groq
+    assert seen == {"prompt": main.PING_PROMPT, "use_cache": False}  # must really call the LLM
 
 
 def test_llm_test_without_key_is_503(client, monkeypatch):
     def no_key(*args, **kwargs):
-        raise LLMConfigError("GROQ_API_KEY is not set.")
+        raise LLMConfigError("No LLM API key set. Add LLM_API_KEY=<your key> to the repo-root .env.")
 
     monkeypatch.setattr(main, "complete", no_key)
     r = client.get("/llm/test")
     assert r.status_code == 503
-    assert "GROQ_API_KEY" in r.json()["detail"]
+    assert "LLM_API_KEY" in r.json()["detail"]
 
 
 def test_llm_test_is_get_only(client):
