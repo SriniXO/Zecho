@@ -69,10 +69,10 @@ Task IDs: `A2.3` = person A, phase 2, task 3. Use them in commit messages and PR
 - [x] A3.5 Save 5 retrieval failures per row (wrong page / wrong year)
 
 ### Phase 4: table-aware chunking
-- [ ] A4.1 Docling table extraction; keep tables whole with headers on every table chunk (code done with PyMuPDF; extraction 53/84 filings)
+- [x] A4.1 Docling table extraction; keep tables whole with headers on every table chunk (PyMuPDF; all 84 filings extracted)
 - [ ] A4.2 Section chunking (Item 1A, 7, 8) instead of fixed size → row 5 (code done; chunk file + Kaggle embedding pending)
 - [ ] A4.3 Contextual prefixes `[3M | 10-K | FY2018 | Item 8 | ...]` → row 6 (code done; chunk file + Kaggle embedding pending)
-- [ ] A4.4 Re-check the 8 weak table evidence pages (CORNING, CVSHEALTH, BESTBUY, BLOCK) (script written; needs full extraction)
+- [x] A4.4 Re-check the 8 weak table evidence pages (CORNING, CVSHEALTH, BESTBUY, BLOCK) (11 pages: all readable; see notes)
 
 ### Phase 5: support the agent
 - [x] A5.1 `retrieve()` accepts sub-queries and filters from B's router
@@ -180,11 +180,14 @@ Nothing was removed or changed for the week-1 packages. Optional, in your own `.
 - Tune-split retrieval scores (Recall@5 / MRR): row 1 dense **0.38 / 0.288**; row 2 hybrid **0.32 / 0.245**; BM25 alone 0.14; dense + filter **0.48 / 0.353** (quick check); hybrid + filter 0.34. BM25 is weak because FinanceBench questions are long and carry format instructions. Rows 3–4 were stopped by low memory after 10 of 50 questions (reranker cache keeps them); run them alone: `python -m eval.run_eval --config 04_hybrid_rerank_filter --split tune --retrieval-only` (and `03_...`).
 - Row 1 failures (28 misses): 15 right filing wrong page, 10 right company wrong filing, 3 wrong company.
 - Phase 4, chunking (`backend/app/ingest/`):
-  - `tables.py` + `scripts/extract_tables.py` (A4.1): **PyMuPDF `find_tables()` instead of Docling**: ~0.3 s a page, no new packages (Docling: 53 packages, ~3–7 h on CPU for 12,013 pages). Output `data/processed/tables/{doc}.jsonl` (resumable). Cells cleaned ("$" dropped, "%" and ")" glued on). Stopped by low memory at 53/84 filings; rerun with `--workers 2`.
+  - `tables.py` + `scripts/extract_tables.py` (A4.1): **PyMuPDF `find_tables()` instead of Docling**: ~0.3 s a page, no new packages (Docling: 53 packages, ~3–7 h on CPU for 12,013 pages). Output `data/processed/tables/{doc}.jsonl` (resumable). Cells cleaned ("$" dropped, "%" and ")" glued on). **Done: 84/84 filings, no errors** (2026-12-13/14; last 63 filings in 2 h 6 min with `--workers 2`).
+  - Low-RAM extraction (A4.1, commit 39dcbab): PyMuPDF object cache capped at 64 MB and emptied after every page; `--workers` (default 1); a fresh process per filing (`max_tasks_per_child=1`). Peak 363 MB with 1 worker, 588 MB with 2 (it was stopped by low memory before).
   - `sections.py` (A4.2): "Item 7. ..." heading lines (capitalised title, < 150 chars; 3+ headings on a page = table of contents, ignored); section carried across pages.
   - `chunk.py`: `ChunkConfig(kind="section", prefix=...)`. Still page-bounded; cut at headings; each table its own `chunk_type="table"` chunk (caption + header + rows, split by rows with caption and header repeated); text pieces < 20 tokens dropped when the page has other chunks. Plain pages give exactly the fixed chunks, so their vectors are reused. `prefix=True` (A4.3): `[company | type | period | section]` on every chunk.
   - Chunk files: `python -m scripts.chunk_docs --kind section` (row 5) and `--kind section --prefix` (row 6) → embed on Kaggle with the notebook → `build_index --chunks section_800_100` / `section_800_100_prefix`. Configs `05_section_chunks.yaml` and `06_contextual_prefix.yaml` added.
   - `scripts/check_table_pages.py` (A4.4): compares weak evidence pages' coverage in page text vs extracted tables.
+  - A4.4 result: **the 11 weak evidence pages were never scrambled.** FinanceBench's `evidence_text` on these pages has its spaces stripped ("Cashandcashequivalents"), so the word 4-gram test finds only 0.20–0.55. With spacing-free character 12-grams (letters and digits only) the page text covers **1.00** on all 11, and the extracted tables cover **0.86–0.97** (the rest is text above/below the table). So: table chunks hold the evidence in readable rows; the old "scrambled table text" explanation (CLAUDE.md, `check_evidence_pages`) is wrong. The script now uses the character test for the comparison; `tests/test_check_table_pages.py` (3 tests). Suite: 124 passed, 1 skipped (without `test_agent`/`test_api`, which need `langgraph`).
+  - For B: CLAUDE.md's line "11 match only weakly because they sit on tables, where PyMuPDF text order is scrambled" should say they match weakly because FinanceBench snippets lost their spaces. I have not edited CLAUDE.md.
 - Phase 5, agent support (A5.1–A5.2):
   - `retrieve(question, cfg, filters={...}, exclude=[chunk_id])`: `filters` from the router (`doc_names`, or `company` + `years` + `quarter`) replaces the question filters; `exclude` skips chunks already used.
   - `retrieve_many([sub_queries], cfg, filters=...)`: one search per sub-query, results interleaved, duplicates dropped (up to `top_k` each).
