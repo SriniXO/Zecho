@@ -1,6 +1,6 @@
 # Backend tests
 
-Run from `backend/`: `python -m pytest`. No real LLM calls (Groq is faked) and no Docker needed (Qdrant runs in memory). Tests that need the downloaded data or models skip if they are missing.
+Run from `backend/`: `python -m pytest`. No real LLM calls (the LLM is faked) and no Docker needed (Qdrant runs in memory). Tests that need the downloaded data or models skip if they are missing.
 
 ## Data
 - `test_metadata.py` - doc names parse into company / period / type (all upstream name variants)
@@ -18,6 +18,7 @@ Run from `backend/`: `python -m pytest`. No real LLM calls (Groq is faked) and n
 - `test_retrieval_failures.py` - sorts retrieval misses into wrong page / wrong filing / wrong company
 
 ## Answering and agent
+- `test_llm_providers.py` - picks the LLM provider from `.env` (key prefix, `LLM_PROVIDER`, `LLM_BASE_URL`, old `GROQ_API_KEY`), clear setup errors, disk cache
 - `test_answer.py` - answer prompt: numbered sources map to page citations, "Cannot answer" abstains
 - `test_agent.py` - LangGraph agent: router, calculator, numeric self-check (retry, then abstain), multi-part questions, faithfulness
 

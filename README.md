@@ -19,7 +19,7 @@ Finding one figure in a 300-page filing by hand takes 10 to 20 minutes. General-
 - **LangGraph Agent:** Query router (numeric / narrative / multi-part), multi-part question splitting, a Python calculator for growth, ratios and margins, a numeric self-check with one query-rewrite retry, and abstention.
 - **Page Citations:** Every answer cites numbered sources that map to a filing and a page, checked against FinanceBench's evidence pages.
 - **Measured Accuracy:** An evaluation harness runs one config per ablation row and reports accuracy, abstention rate, page Recall@5, MRR, latency and tokens.
-- **Free to Run:** Embeddings and reranker run locally on CPU; the LLM is Groq's free tier, with every call cached and 429s retried.
+- **Free to Run:** Embeddings and reranker run locally on CPU; the LLM is any OpenAI-compatible provider (Groq's free tier by default), with every call cached and 429s retried.
 
 </div>
 
@@ -63,7 +63,7 @@ flowchart LR
     Q[Question] --> R{Router}
     R -->|filters: company + period| S[Hybrid search<br/>bge-m3 + BM25, RRF]
     S --> RR[Reranker<br/>top 30 → 5]
-    RR --> A[Groq LLM<br/>answer from context only]
+    RR --> A[LLM via any OpenAI-compatible API<br/>answer from context only]
     A --> C{Numeric self-check}
     C -->|every number found| OK[Answer + page citations]
     C -->|unsupported number| RW[Rewrite query, retry once]
@@ -81,7 +81,7 @@ Zecho/
     app/
       ingest/          PDF parsing, doc-name metadata, fixed and section/table chunking
       retrieval/       embeddings, Qdrant index, BM25, RRF, reranker, metadata filters, query rewrite
-      llm/             Groq wrapper (cache + rate-limit retries) and answer prompt
+      llm/             LLM wrapper for any OpenAI-compatible provider (cache + rate-limit retries) and answer prompt
       agent/           LangGraph graph: router, calculator, self-check
       api/             FastAPI app (/health, /llm/test, /ask)
     eval/              run_eval.py, scoring, faithfulness, configs/ (one YAML per ablation row), results/
@@ -100,7 +100,7 @@ Zecho/
 
 - Miniconda (Python 3.11)
 - Docker Desktop (for Qdrant)
-- A free Groq API key from [console.groq.com](https://console.groq.com) (each team member uses their own)
+- An LLM API key (each team member uses their own): a free Groq key from [console.groq.com](https://console.groq.com), or a key from Nebius, OpenAI, OpenRouter or any OpenAI-compatible provider
 - About 5 GB of disk for model files, and a laptop CPU is enough (no GPU needed)
 
 ## Local Setup
@@ -121,10 +121,16 @@ cp .env.example .env
 ## Environment
 
 ```env
-# LLM: Groq free tier. Never share or commit your key.
-GROQ_API_KEY=your-groq-key
-# Optional: override the default model (Groq retires models; check the console)
-# GROQ_MODEL=openai/gpt-oss-20b
+# LLM: any OpenAI-compatible provider (Groq, Nebius, OpenAI, OpenRouter, Together, Fireworks, DeepInfra,
+# Ollama, ...). Each team member uses their own key. Never share or commit it.
+LLM_API_KEY=your-key
+# The provider is recognised from the key (gsk_ = Groq, v1. = Nebius, sk-or- = OpenRouter, sk- = OpenAI).
+# Set it when it is not, or point at any other OpenAI-compatible server:
+# LLM_PROVIDER=nebius
+# LLM_BASE_URL=https://my-server/v1
+# Optional: the model for every call (providers name models differently; list yours with
+# `python -m scripts.llm_models`). Default: the model pinned in the eval config (openai/gpt-oss-20b).
+# LLM_MODEL=openai/gpt-oss-20b
 
 # Qdrant
 QDRANT_URL=http://localhost:6333
@@ -218,7 +224,7 @@ Optional fields: `"agent": true` runs the LangGraph agent, and `"config": "01_de
 
 ```text
 GET  /health       server is up (no AI call)
-GET  /llm/test     Groq LLM is reachable
+GET  /llm/test     the configured LLM is reachable
 POST /ask          question -> answer with page citations
 ```
 

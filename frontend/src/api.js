@@ -26,8 +26,9 @@ function errorMessage(status, body) {
   return `Request failed (HTTP ${status})`
 }
 
-export function getHealth() {
-  return request('/health')
+// `signal` lets the caller give up on a backend that does not answer (e.g. AbortSignal.timeout).
+export function getHealth({ signal } = {}) {
+  return request('/health', { signal })
 }
 
 // `signal` (from an AbortController) lets the UI stop waiting for the answer.

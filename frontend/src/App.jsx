@@ -8,12 +8,27 @@ const EXAMPLES = [
   'Did AMD report customer concentration in FY22?',
 ]
 
+const HEALTH_EVERY_MS = 5000
+
+// Polls GET /health, so the dot follows the backend going down or coming back without a page reload.
 function StatusDot() {
   const [status, setStatus] = useState('checking')
   useEffect(() => {
-    getHealth()
-      .then(() => setStatus('online'))
-      .catch(() => setStatus('offline'))
+    let stopped = false
+    const check = () => {
+      if (document.hidden) return // no polling in a background tab; checked again when it is shown
+      getHealth({ signal: AbortSignal.timeout(3000) })
+        .then((body) => !stopped && setStatus(body?.status === 'ok' ? 'online' : 'offline'))
+        .catch(() => !stopped && setStatus('offline'))
+    }
+    check()
+    const id = setInterval(check, HEALTH_EVERY_MS)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      stopped = true
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', check)
+    }
   }, [])
   const color = { checking: 'bg-neutral-300', online: 'bg-emerald-500', offline: 'bg-red-400' }[status]
   return (
