@@ -31,7 +31,8 @@ from langgraph.graph import END, START, StateGraph
 from app.agent.calc import CalcError, calculate, format_result
 from app.agent.router import route
 from app.agent.selfcheck import unsupported_numbers
-from app.llm.answer import CANNOT_ANSWER, SYSTEM_PROMPT, build_prompt, cited_chunks, is_abstention
+from app.llm.answer import (CANNOT_ANSWER, SYSTEM_PROMPT, build_prompt, cited_chunks, clean_citations,
+                            is_abstention)
 from app.llm.client import complete
 from app.retrieval import filters as qfilters
 from app.retrieval import search
@@ -208,9 +209,10 @@ def run_agent(question: str, cfg: dict) -> AgentAnswer:
     s = _GRAPH.invoke({"question": question, "cfg": cfg, "usage": {}})
     usage = s.get("usage", {})
     abstained = s.get("abstained", False)
+    text = clean_citations(s["text"])
     return AgentAnswer(
-        text=s["text"], abstained=abstained,
-        citations=[] if abstained else cited_chunks(s["text"], s["chunks"]),
+        text=text, abstained=abstained,
+        citations=[] if abstained else cited_chunks(text, s["chunks"]),
         chunks=s["chunks"], kind=s["kind"], parts=s.get("parts", []), calcs=s.get("calcs", []),
         attempts=s.get("attempts", 0), unsupported=s.get("unsupported", []),
         input_tokens=usage.get("input_tokens", 0), output_tokens=usage.get("output_tokens", 0),

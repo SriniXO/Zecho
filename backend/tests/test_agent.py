@@ -48,9 +48,20 @@ SOURCE = "Purchases of property, plant and equipment (1,577) (1,373) Net sales 3
     ("Capex was $1,612 million [1].", ["1,612"]),     # not in the evidence
     ("Margin of 37.5% [1].", ["37.5"]),
     ("Capex was $1,999 million [1].", ["1,999"]),     # a comma means an amount, not the year 1999
+    ("Capex was $1.58bn【1†L3-L4】.", []),               # unit word + gpt-oss citation
+    ("Capex was $1.57 billion [1].", []),             # converted: 0.5% slack
+    ("Capex was 1.6 [1].", ["1.6"]),                  # no unit word: no thousand/million/billion jump
+    ("Capex was $1,577,000 [1].", ["1,577,000"]),     # same
+    ("Capex was 1,578 [1].", ["1,578"]),              # as written: must round to the evidence, no 0.5% slack
 ])
 def test_unsupported_numbers(answer, bad):
     assert unsupported_numbers(answer, [SOURCE], extra=[1577 / 32765 * 100]) == bad
+
+
+def test_percent_for_a_ratio_needs_a_percent_sign():
+    assert unsupported_numbers("Margin was 4.8% [1].", ["capex/sales 0.048"]) == []
+    assert unsupported_numbers("Margin was 4.8 [1].", ["capex/sales 0.048"]) == ["4.8"]
+    assert unsupported_numbers("A ratio of 0.24 [1].", ["Gross margin 24.1%"]) == []
 
 
 # --- router (B5.1, B5.2) ---

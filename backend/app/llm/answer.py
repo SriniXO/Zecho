@@ -13,7 +13,8 @@ from dataclasses import dataclass, field
 from app.llm.client import complete
 
 CANNOT_ANSWER = "Cannot answer."
-CITATION = re.compile(r"[\[【](\d+)[\]】]")  # [1]; gpt-oss sometimes writes 【1】
+# [1], [2, 3]; gpt-oss sometimes writes 【1】 or 【1†L31-L38】 (source number, then a line range).
+CITATION = re.compile(r"[\[【](\d+(?:\s*,\s*\d+)*)(?:†[^\]】\n]*)?[\]】]")
 
 SYSTEM_PROMPT = f"""You are the Zecho assistant. You answer questions about SEC filings
 (10-K, 10-Q, 8-K and earnings releases) using only the numbered sources provided.
@@ -46,16 +47,26 @@ def build_prompt(question: str, chunks: list[dict]) -> str:
     return f"Sources:\n\n{sources}\n\nQuestion: {question}"
 
 
+def _numbers(group: str) -> list[int]:
+    return [int(n) for n in group.split(",")]
+
+
 def cited_chunks(text: str, chunks: list[dict]) -> list[dict]:
     """The (doc_name, page) of each source the answer cites, in order of first citation."""
     out: list[dict] = []
-    for n in CITATION.findall(text):
-        i = int(n) - 1
-        if 0 <= i < len(chunks):
-            cite = {"doc_name": chunks[i]["doc_name"], "page": chunks[i]["page"]}
-            if cite not in out:
-                out.append(cite)
+    for group in CITATION.findall(text):
+        for n in _numbers(group):
+            i = n - 1
+            if 0 <= i < len(chunks):
+                cite = {"doc_name": chunks[i]["doc_name"], "page": chunks[i]["page"]}
+                if cite not in out:
+                    out.append(cite)
     return out
+
+
+def clean_citations(text: str) -> str:
+    """Every citation marker written as plain [n]: '【1†L31-L38】' -> '[1]', '[2, 3]' -> '[2][3]'."""
+    return CITATION.sub(lambda m: "".join(f"[{n}]" for n in _numbers(m.group(1))), text)
 
 
 def is_abstention(text: str) -> bool:
@@ -67,11 +78,12 @@ def answer(question: str, chunks: list[dict], *, model: str | None = None, max_t
     if not chunks:
         return Answer(text=CANNOT_ANSWER, abstained=True)
     r = complete(build_prompt(question, chunks), system=SYSTEM_PROMPT, model=model, max_tokens=max_tokens)
-    abstained = is_abstention(r.text)
+    text = clean_citations(r.text)
+    abstained = is_abstention(text)
     return Answer(
-        text=r.text,
+        text=text,
         abstained=abstained,
-        citations=[] if abstained else cited_chunks(r.text, chunks),
+        citations=[] if abstained else cited_chunks(text, chunks),
         model=r.model,
         cached=r.cached,
         latency_ms=r.latency_ms,
