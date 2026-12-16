@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/* Type and colours of the Zecho design: Source Serif 4 for headings, Source Sans 3 for everything else. */
+@theme {
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-paper: #fbf8f2; /* page background */
+  --color-ink: #1c1b19; /* body text */
+  --color-muted: #6f6a62; /* dates, secondary text */
+  --color-line: #dcd7ce; /* borders and dividers */
+  --color-brand: #1f4a36; /* wordmark, links, primary button */
+  --color-brand-dark: #173a2a;
+  --color-rust: #b4532a; /* offline dot */
+}
+
 html,
 body,
 #root {
@@ -7,6 +21,28 @@ body,
 }
 
 body {
-  @apply bg-neutral-100 text-neutral-900 antialiased;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  @apply bg-paper font-sans text-ink antialiased;
+}
+
+/* Text sizes from the design (size / line height). */
+@utility text-body {
+  font-size: 17px;
+  line-height: 26px;
+}
+@utility text-ui {
+  font-size: 15px;
+  line-height: 22px;
+}
+@utility text-meta {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* How big the page under the header is drawn: 1 = the sizes in the design table, 0.85 = 85%.
+   The header stays at full size. */
+:root {
+  --body-zoom: 0.85;
+}
+.app-body {
+  zoom: var(--body-zoom);
 }

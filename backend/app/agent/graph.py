@@ -28,6 +28,7 @@ from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
+from app import progress
 from app.agent.calc import CalcError, calculate, format_result
 from app.agent.router import route
 from app.agent.selfcheck import unsupported_numbers
@@ -111,12 +112,15 @@ def _merge(lists: list[list[dict]], limit: int = MAX_CHUNKS) -> list[dict]:
 # --- nodes ---
 
 def route_node(state: State) -> State:
+    progress.emit("scope", "active", "Reading the question: a figure, an explanation or several parts?")
     r = route(state["question"], state["cfg"].get("llm", {}).get("model"))
     usage = state.get("usage", {})
     if r.usage:
         usage = _add_usage(usage, r.usage["input_tokens"], r.usage["output_tokens"], r.usage["cached"])
     rcfg = state["cfg"]["retrieval"]
     docs = qfilters.filter_docs(state["question"]) if rcfg.get("metadata_filter") else None
+    kinds = {"numeric": "a figure", "narrative": "an explanation", "multi-part": f"{len(r.parts)} parts"}
+    progress.emit("scope", "active", detail=f"The question asks for {kinds.get(r.kind, r.kind)}.")
     return {"kind": r.kind, "parts": r.parts, "filters": {"doc_names": docs} if docs else None,
             "usage": usage, "attempts": 0}
 
@@ -128,7 +132,9 @@ def retrieve_node(state: State) -> State:
     if len(queries) == 1:
         return {"chunks": first}
     with ThreadPoolExecutor(len(queries) - 1) as pool:
-        rest = list(pool.map(lambda q: search.retrieve(q, rcfg, filters=flt), queries[1:]))
+        # each thread reports progress like the first search (the listener lives in a context variable)
+        jobs = [progress.run_in_context(search.retrieve, q, rcfg, filters=flt) for q in queries[1:]]
+        rest = list(pool.map(lambda job: job(), jobs))
     return {"chunks": _merge([first, *rest])}
 
 
@@ -137,6 +143,7 @@ def answer_node(state: State) -> State:
     if not chunks:
         return {"text": CANNOT_ANSWER, "calcs": []}
     prompt = build_prompt(question, chunks)
+    progress.emit("compose", "active", f"Using the {len(chunks)} selected passages to draft an answer with page citations.")
     if state["kind"] == "narrative":
         text, usage = _llm(state, prompt, SYSTEM_PROMPT)
         return {"text": text, "calcs": [], "usage": usage}
@@ -145,6 +152,8 @@ def answer_node(state: State) -> State:
     expressions = _CALC_LINE.findall(text)
     if not expressions:
         return {"text": text, "calcs": [], "usage": usage}
+    progress.emit("compose", "active", detail=f"Calculating in Python: {len(expressions)} "
+                                              f"calculation{'s' if len(expressions) != 1 else ''}.")
     calcs = []
     for expr in expressions:
         try:
@@ -163,11 +172,15 @@ def check_node(state: State) -> State:
         return {"abstained": True, "unsupported": []}
     sources = [c["text"] for c in state["chunks"]] + [state["question"]]
     values = [c["value"] for c in state.get("calcs", []) if "value" in c]
-    return {"abstained": False, "unsupported": unsupported_numbers(state["text"], sources, values)}
+    bad = unsupported_numbers(state["text"], sources, values)
+    progress.emit("compose", "active", detail="Checked every number in the draft against the passages: "
+                                              + (f"{len(bad)} not found." if bad else "all found."))
+    return {"abstained": False, "unsupported": bad}
 
 
 def retry_node(state: State) -> State:
     cfg = state["cfg"]
+    progress.emit("compose", "active", detail="Searching again with a rewritten question.")
     seen = [c["chunk_id"] for c in state["chunks"]]
     fresh = retrieve_retry(state["question"], cfg["retrieval"], seen=seen, filters=state.get("filters"),
                            model=cfg.get("llm", {}).get("model"))
@@ -176,6 +189,7 @@ def retry_node(state: State) -> State:
 
 
 def abstain_node(state: State) -> State:
+    progress.emit("compose", "active", detail="Still not supported by the passages: abstaining.")
     return {"text": CANNOT_ANSWER, "abstained": True}
 
 

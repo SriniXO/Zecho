@@ -80,7 +80,8 @@ def test_ask_returns_answer_citations_and_sources(client, fake_pipeline):
     assert r.status_code == 200
     body = r.json()
     assert body["answer"] == "$1,577 million [1]." and body["abstained"] is False
-    assert body["citations"] == [{"doc_name": "3M_2018_10K", "page": 59, "page_label": 60}]
+    assert body["citations"] == [{"doc_name": "3M_2018_10K", "page": 59, "page_label": 60,
+                                  "company": "3M", "form": "Form 10-K", "date": "FY 2018"}]
     assert body["sources"][0]["n"] == 1 and body["sources"][0]["text"].startswith("Purchases")
     assert body["config"] == main.ASK_CONFIG and body["agent"] is False and body["route"] is None
     # default config is the fast one: row 6's chunks, dense + filter, no reranker

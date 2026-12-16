@@ -1,0 +1,312 @@
+{
+  "config": "01_dense_fixed",
+  "split": "tune",
+  "retrieval_only": false,
+  "limit": 5,
+  "settings": {
+    "retriever": "real",
+    "retrieval": {
+      "chunking": "fixed_800_100",
+      "dense": true,
+      "bm25": false,
+      "reranker": false,
+      "metadata_filter": false,
+      "contextual_prefix": false,
+      "top_k": 5
+    },
+    "llm": {
+      "model": "openai/gpt-oss-20b",
+      "judge_model": "openai/gpt-oss-20b",
+      "max_tokens": 2048
+    },
+    "agent": false,
+    "name": "01_dense_fixed"
+  },
+  "metrics": {
+    "n": 5,
+    "recall_at_5": 0.5,
+    "mrr": 0.24,
+    "accuracy": 0.2,
+    "abstention_rate": 0.2,
+    "p95_latency_ms": 17280.2,
+    "input_tokens": 18090,
+    "output_tokens": 1731,
+    "by_question_type": {
+      "domain-relevant": {
+        "n": 3,
+        "accuracy": 0.0
+      },
+      "novel-generated": {
+        "n": 2,
+        "accuracy": 0.5
+      }
+    },
+    "by_answer_kind": {
+      "numeric": {
+        "n": 1,
+        "accuracy": 0.0
+      },
+      "text": {
+        "n": 4,
+        "accuracy": 0.25
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "financebench_id_00206",
+      "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 17280.2,
+      "retrieved": [
+        {
+          "chunk_id": "JPMORGAN_2022Q2_10Q::fixed_800_100::0055",
+          "doc_name": "JPMORGAN_2022Q2_10Q",
+          "page": 37,
+          "score": 0.633119
+        },
+        {
+          "chunk_id": "JPMORGAN_2022_10K::fixed_800_100::0009",
+          "doc_name": "JPMORGAN_2022_10K",
+          "page": 2,
+          "score": 0.5910141
+        },
+        {
+          "chunk_id": "JPMORGAN_2023Q2_10Q::fixed_800_100::0006",
+          "doc_name": "JPMORGAN_2023Q2_10Q",
+          "page": 3,
+          "score": 0.5857569
+        },
+        {
+          "chunk_id": "JPMORGAN_2022_10K::fixed_800_100::0090",
+          "doc_name": "JPMORGAN_2022_10K",
+          "page": 47,
+          "score": 0.5854517
+        },
+        {
+          "chunk_id": "JPMORGAN_2022Q2_10Q::fixed_800_100::0005",
+          "doc_name": "JPMORGAN_2022Q2_10Q",
+          "page": 3,
+          "score": 0.5853944
+        }
+      ],
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.5,
+      "gold": "Since JPM is a financial institution, gross margin is not a relevant metric.",
+      "prediction": "Cannot answer.",
+      "citations": [],
+      "abstained": true,
+      "correct": false,
+      "method": "abstained",
+      "cached": false,
+      "input_tokens": 3394,
+      "output_tokens": 99
+    },
+    {
+      "id": "financebench_id_00215",
+      "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 1027.3,
+      "retrieved": [
+        {
+          "chunk_id": "VERIZON_2022_10K::fixed_800_100::0036",
+          "doc_name": "VERIZON_2022_10K",
+          "page": 20,
+          "score": 0.6608728
+        },
+        {
+          "chunk_id": "VERIZON_2021_10K::fixed_800_100::0034",
+          "doc_name": "VERIZON_2021_10K",
+          "page": 19,
+          "score": 0.64247215
+        },
+        {
+          "chunk_id": "VERIZON_2022_10K::fixed_800_100::0134",
+          "doc_name": "VERIZON_2022_10K",
+          "page": 77,
+          "score": 0.6421835
+        },
+        {
+          "chunk_id": "VERIZON_2021_10K::fixed_800_100::0037",
+          "doc_name": "VERIZON_2021_10K",
+          "page": 21,
+          "score": 0.6399544
+        },
+        {
+          "chunk_id": "VERIZON_2022_10K::fixed_800_100::0038",
+          "doc_name": "VERIZON_2022_10K",
+          "page": 22,
+          "score": 0.63528866
+        }
+      ],
+      "recall_at_k": 0.5,
+      "reciprocal_rank": 0.2,
+      "gold": "Yes. Verizon's capital intensity ratio was approximately 2.774729. This means that it took approximately $2.77 of assets to generate $1 of revenue and thus, Verizon can be considered capital intensive.",
+      "prediction": "Yes. In FY 2022 Verizon spent $23.1 billion on capital expenditures, which is roughly 16.9 % of its $136.8 billion operating revenues, indicating a capital‑intensive business model【1†L31-L38】. The large absolute amount and its sizable share of revenue show that substantial investment in network infrastructure and spectrum is a core part of Verizon’s operations.",
+      "citations": [],
+      "abstained": false,
+      "correct": false,
+      "method": "judge",
+      "cached": false,
+      "input_tokens": 3434,
+      "output_tokens": 522
+    },
+    {
+      "id": "financebench_id_00283",
+      "question_type": "novel-generated",
+      "answer_kind": "numeric",
+      "latency_ms": 1247.2,
+      "retrieved": [
+        {
+          "chunk_id": "PFIZER_2021_10K::fixed_800_100::0155",
+          "doc_name": "PFIZER_2021_10K",
+          "page": 70,
+          "score": 0.6721925
+        },
+        {
+          "chunk_id": "PFIZER_2021_10K::fixed_800_100::0166",
+          "doc_name": "PFIZER_2021_10K",
+          "page": 75,
+          "score": 0.6244882
+        },
+        {
+          "chunk_id": "PFIZER_2021_10K::fixed_800_100::0154",
+          "doc_name": "PFIZER_2021_10K",
+          "page": 70,
+          "score": 0.6199249
+        },
+        {
+          "chunk_id": "PFIZER_2021_10K::fixed_800_100::0076",
+          "doc_name": "PFIZER_2021_10K",
+          "page": 31,
+          "score": 0.60386896
+        },
+        {
+          "chunk_id": "PFIZER_2021_10K::fixed_800_100::0137",
+          "doc_name": "PFIZER_2021_10K",
+          "page": 62,
+          "score": 0.60165477
+        }
+      ],
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0,
+      "gold": "77.78",
+      "prediction": "$175 million\n\nPfizer said it expects total separation costs of about $700 million, and that roughly 75% of those costs had already been incurred by December 31 2021, implying the remaining 25% (0.25 × $700 million = $175 million) will be paid in the future【4】.",
+      "citations": [
+        {
+          "doc_name": "PFIZER_2021_10K",
+          "page": 31
+        }
+      ],
+      "abstained": false,
+      "correct": false,
+      "method": "numeric",
+      "cached": false,
+      "input_tokens": 3383,
+      "output_tokens": 320
+    },
+    {
+      "id": "financebench_id_00407",
+      "question_type": "novel-generated",
+      "answer_kind": "text",
+      "latency_ms": 1273.4,
+      "retrieved": [
+        {
+          "chunk_id": "MGMRESORTS_2020_10K::fixed_800_100::0096",
+          "doc_name": "MGMRESORTS_2020_10K",
+          "page": 53,
+          "score": 0.6235267
+        },
+        {
+          "chunk_id": "MGMRESORTS_2023Q2_10Q::fixed_800_100::0014",
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page": 10,
+          "score": 0.6127377
+        },
+        {
+          "chunk_id": "MGMRESORTS_2023Q2_10Q::fixed_800_100::0026",
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page": 17,
+          "score": 0.60544056
+        },
+        {
+          "chunk_id": "MGMRESORTS_2022_10K::fixed_800_100::0139",
+          "doc_name": "MGMRESORTS_2022_10K",
+          "page": 82,
+          "score": 0.60353875
+        },
+        {
+          "chunk_id": "MGMRESORTS_2022_10K::fixed_800_100::0085",
+          "doc_name": "MGMRESORTS_2022_10K",
+          "page": 47,
+          "score": 0.59119225
+        }
+      ],
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.5,
+      "gold": "the biggest short term investment is in corporate bonds (almost 82% of the total investment)",
+      "prediction": "Corporate bonds – $416,420 thousand (≈ $416.4 million) was the largest short‑term investment in H1 FY 2023【2】. This amount exceeds the other short‑term debt categories such as U.S. government securities, agency securities, and commercial paper.",
+      "citations": [
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page": 10
+        }
+      ],
+      "abstained": false,
+      "correct": true,
+      "method": "judge",
+      "cached": false,
+      "input_tokens": 4387,
+      "output_tokens": 398
+    },
+    {
+      "id": "financebench_id_00499",
+      "question_type": "domain-relevant",
+      "answer_kind": "text",
+      "latency_ms": 1170.8,
+      "retrieved": [
+        {
+          "chunk_id": "3M_2022_10K::fixed_800_100::0060",
+          "doc_name": "3M_2022_10K",
+          "page": 38,
+          "score": 0.6821902
+        },
+        {
+          "chunk_id": "3M_2022_10K::fixed_800_100::0050",
+          "doc_name": "3M_2022_10K",
+          "page": 33,
+          "score": 0.67496866
+        },
+        {
+          "chunk_id": "3M_2022_10K::fixed_800_100::0099",
+          "doc_name": "3M_2022_10K",
+          "page": 63,
+          "score": 0.66096705
+        },
+        {
+          "chunk_id": "3M_2022_10K::fixed_800_100::0058",
+          "doc_name": "3M_2022_10K",
+          "page": 37,
+          "score": 0.65974087
+        },
+        {
+          "chunk_id": "3M_2022_10K::fixed_800_100::0061",
+          "doc_name": "3M_2022_10K",
+          "page": 39,
+          "score": 0.65838885
+        }
+      ],
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0,
+      "gold": "No, the company is managing its CAPEX and Fixed Assets pretty efficiently, which is evident from below key metrics:\nCAPEX/Revenue Ratio: 5.1%\nFixed assets/Total Assets: 20%\nReturn on Assets= 12.4%",
+      "prediction": "Yes. 3M’s FY 2022 data show it is a capital‑intensive business, with net property, plant and equipment of about **$9.2 billion** and capital spending projected at **$1.5 billion to $1.8 billion** for 2023, reflecting substantial ongoing investment in manufacturing assets【2†L1-L9】【1†L23-L27】. These large asset bases and high capital‑expenditure levels relative to revenue indicate a capital‑intensive operation.",
+      "citations": [],
+      "abstained": false,
+      "correct": false,
+      "method": "judge",
+      "cached": false,
+      "input_tokens": 3492,
+      "output_tokens": 392
+    }
+  ]
+}

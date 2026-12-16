@@ -33,12 +33,14 @@ Unknown keys (typos), a config with neither dense nor bm25, or top_k < 1 raise i
 running another pipeline, so an ablation row can never report numbers for a component it did not run.
 """
 
+import re
 from functools import lru_cache
 from itertools import zip_longest
 
 import numpy as np
 from qdrant_client import QdrantClient, models
 
+from app import progress
 from app.retrieval import bm25, rerank
 from app.retrieval import filters as qfilters
 from app.retrieval.embed import embed_queries, load_model, normalize
@@ -129,24 +131,76 @@ def retrieve_batch(questions: list[str], cfg: dict | None = None, client: Qdrant
     return [retrieve(q, cfg, client, query_vector=v) for q, v in zip(questions, vecs)]
 
 
+_MONTH_YEAR = re.compile(r"\b(January|February|March|April|May|June|July|August|September|October|November|"
+                         r"December)\b(?:\s+\d{1,2},?)?\s+((?:19|20)\d{2})\b", re.IGNORECASE)
+
+
+def _scope_message(question: str, rc: dict, explicit: dict | None) -> str:
+    """'Looking for Johnson & Johnson filings relevant to August 2023.' (progress view)."""
+    if not (explicit or rc.get("metadata_filter")):
+        return "Searching every filing: this setting does not narrow by company or period."
+    names = qfilters.companies(question)
+    if explicit and explicit.get("company"):
+        names = [explicit["company"]] if isinstance(explicit["company"], str) else list(explicit["company"])
+    who = " and ".join(names) if names else "the company's"
+    m = _MONTH_YEAR.search(question)
+    yrs, qtr = qfilters.years(question), qfilters.quarter(question)
+    when = (f"{m.group(1).capitalize()} {m.group(2)}" if m else
+            f"Q{qtr} {max(yrs)}" if qtr and yrs else f"fiscal {max(yrs)}" if yrs else "")
+    return f"Looking for {who} filings" + (f" relevant to {when}." if when else ".")
+
+
+def _report_scope(question: str, rc: dict, explicit: dict | None, docs: list[str] | None) -> None:
+    progress.emit("scope", "active", _scope_message(question, rc, explicit))
+    if docs:
+        detail = f"Searching {len(docs)} filing{'s' if len(docs) != 1 else ''}."
+    elif rc.get("metadata_filter") or explicit:
+        detail = "No company recognised in the question: searching every filing."
+    else:
+        detail = "Searching every filing."
+    progress.emit("scope", "done", detail=detail, filings=docs or [])
+
+
 def retrieve(question: str, cfg: dict | None = None, client: QdrantClient | None = None,
              query_vector=None, *, filters: dict | None = None, exclude: list[str] | None = None) -> list[dict]:
-    """Top ``top_k`` chunks for one question, best first, each with ``score`` and ``rank`` (1 = best)."""
+    """Top ``top_k`` chunks for one question, best first, each with ``score`` and ``rank`` (1 = best).
+
+    While a progress listener is set (app.progress), reports each stage: scope, search, merge, rerank.
+    """
     rc = retrieval_config(cfg)
     top_k = int(rc["top_k"])
     several = rc["reranker"] or (rc["dense"] and rc["bm25"])
     limit = int(rc["candidates"]) if several else top_k
     collection = collection_name(rc["chunking"] + ("_prefix" if rc["contextual_prefix"] else ""))
-    flt = build_filter(doc_names(question, rc, filters), exclude)
+    docs = doc_names(question, rc, filters)
+    if progress.active():
+        _report_scope(question, rc, filters, docs)
+    flt = build_filter(docs, exclude)
 
+    ways = " and ".join(w for w, on in (("by meaning", rc["dense"]), ("by keyword", rc["bm25"])) if on)
+    progress.emit("search", "active", f"Searching passages {ways}.")
     lists = []
     if rc["dense"]:
         vec = [float(x) for x in query_vector] if query_vector is not None else list(_query_vector(question))
         lists.append(_search(collection, DENSE, vec, limit, flt, client))
+        progress.emit("search", "active", detail=f"Search by meaning: {len(lists[-1])} matches.")
     if rc["bm25"]:
         lists.append(_search(collection, BM25, bm25.query_vector(question), limit, flt, client))
-    hits = lists[0] if len(lists) == 1 else rrf(lists)
+        progress.emit("search", "active", detail=f"Search by keyword: {len(lists[-1])} matches.")
+    progress.emit("search", "done")
+    if len(lists) == 1:
+        hits = lists[0]
+    else:
+        progress.emit("merge", "active", "Combining both result lists. Passages found by both searches appear once.")
+        hits = rrf(lists)
+        progress.emit("merge", "done", detail=f"{len(hits)} unique passages.")
 
     if rc["reranker"]:
-        hits = rerank.rerank(question, hits[: int(rc["rerank_candidates"])], top_k)
+        n = min(len(hits), int(rc["rerank_candidates"]))
+        progress.emit("rerank", "active", f"Comparing {n} passages with your question.")
+        hits = rerank.rerank(question, hits[:n], top_k)
+        progress.emit("rerank", "done", detail=f"Selected {min(len(hits), top_k)} passages for the answer.")
+    elif hits:
+        last = "merge" if len(lists) > 1 else "search"
+        progress.emit(last, "done", detail=f"Kept the {min(len(hits), top_k)} best passages for the answer.")
     return [c | {"rank": i} for i, c in enumerate(hits[:top_k], start=1)]
