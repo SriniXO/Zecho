@@ -179,3 +179,11 @@ def test_no_daily_limit_by_default(client, fake_pipeline, monkeypatch):
     assert main.DAILY_QUESTION_LIMIT == 0
     for _ in range(3):
         assert client.post("/ask", json={"question": "What was revenue in 2022?"}).status_code == 200
+
+
+def test_routes_also_answer_under_the_api_prefix(client, fake_pipeline):
+    # Hosts like Vercel services forward /api/ask as is; the Vite dev proxy strips /api. Both must work.
+    assert client.get("/api/health").json()["status"] == "ok"
+    assert client.get("/health").json()["status"] == "ok"
+    assert client.post("/api/ask", json={"question": "What was revenue in 2022?"}).status_code == 200
+    assert client.get("/apix/health").status_code == 404  # only the exact /api prefix

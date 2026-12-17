@@ -89,6 +89,29 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="Zecho API", version="0.1.0", lifespan=lifespan)
 
+API_PREFIX = "/api"
+
+
+class StripApiPrefix:
+    """Serve every route under /api too: /api/ask -> /ask.
+
+    The page always calls /api/...; the Vite dev proxy strips the prefix, but a host that forwards the
+    original path (Vercel services, a plain reverse proxy) does not. Paths without /api work as before.
+    """
+
+    def __init__(self, asgi_app):
+        self.app = asgi_app
+
+    async def __call__(self, scope, receive, send):
+        path = scope.get("path", "")
+        if scope["type"] in ("http", "websocket") and (path == API_PREFIX or path.startswith(API_PREFIX + "/")):
+            scope = {**scope, "path": path[len(API_PREFIX):] or "/",
+                     "raw_path": (path[len(API_PREFIX):] or "/").encode()}
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(StripApiPrefix)
+
 
 class HealthResponse(BaseModel):
     status: str
