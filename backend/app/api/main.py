@@ -39,6 +39,11 @@ ASK_CONFIG = os.getenv("ASK_CONFIG", "08_fast_dense_filter")
 _CONFIG_NAME = re.compile(r"^[\w-]+$")
 log = logging.getLogger(__name__)
 WARMUP_WAIT_S = 180  # longest a question waits for the warm-up before loading the models itself
+# Most questions a day (UTC) the server answers, for a public deployment on one free LLM key.
+# 0 (the default) = no limit. Counted per question, before any LLM call; agent mode counts as one.
+DAILY_QUESTION_LIMIT = int(os.getenv("DAILY_QUESTION_LIMIT", "0"))
+_daily = {"day": None, "count": 0}
+_daily_lock = threading.Lock()
 
 # Set when the warm-up has finished (or failed). A question that arrives earlier waits for it, instead of
 # loading a second copy of the models in parallel (twice the memory, slower for both).
@@ -169,6 +174,21 @@ def upstream_errors():
                                                     "run `docker compose up -d qdrant` and build the index.") from exc
 
 
+def count_question(limit: int | None = None) -> None:
+    """Count one question against today's limit; HTTP 429 when the limit is reached."""
+    limit = DAILY_QUESTION_LIMIT if limit is None else limit
+    if limit <= 0:
+        return
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    with _daily_lock:
+        if _daily["day"] != today:
+            _daily["day"], _daily["count"] = today, 0
+        if _daily["count"] >= limit:
+            raise HTTPException(status_code=429, detail=f"This demo answers {limit} questions a day and has "
+                                                        "reached that limit. Try again tomorrow (UTC).")
+        _daily["count"] += 1
+
+
 def load_ask_config(name: str) -> dict:
     path = CONFIGS_DIR / f"{name}.yaml"
     if not _CONFIG_NAME.match(name) or not path.exists():
@@ -200,7 +220,9 @@ def llm_test() -> LLMTestResponse:
 def ask(req: AskRequest) -> AskResponse:
     """Answer a question about the filings, with page citations; "Cannot answer." when the evidence is missing."""
     name = req.config or ASK_CONFIG
-    return _answer(req, name, load_ask_config(name))
+    cfg = load_ask_config(name)
+    count_question()
+    return _answer(req, name, cfg)
 
 
 def _answer(req: AskRequest, name: str, cfg: dict) -> AskResponse:
@@ -253,6 +275,7 @@ def ask_stream(req: AskRequest) -> StreamingResponse:
     """
     name = req.config or ASK_CONFIG
     cfg = load_ask_config(name)  # a bad config is still a plain HTTP 400
+    count_question()  # so is the daily limit (429)
     events: queue.Queue = queue.Queue()
 
     def listener(event: dict) -> None:

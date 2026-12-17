@@ -158,3 +158,24 @@ def test_health_reports_ready_only_after_the_warm_up(monkeypatch):
         release.set()
         main._models_ready.set()
         monkeypatch.setattr(main, "_warming_up", False)
+
+
+def test_daily_question_limit(client, fake_pipeline, monkeypatch):
+    monkeypatch.setattr(main, "DAILY_QUESTION_LIMIT", 2)
+    monkeypatch.setattr(main, "_daily", {"day": None, "count": 0})
+    q = {"question": "What was revenue in 2022?"}
+    assert client.post("/ask", json=q).status_code == 200
+    assert client.post("/ask/stream", json=q).status_code == 200
+    blocked = client.post("/ask", json=q)
+    assert blocked.status_code == 429
+    assert "2 questions a day" in blocked.json()["detail"]
+    assert client.post("/ask/stream", json=q).status_code == 429
+    main._daily["day"] = "2000-01-01"  # a new day starts the count again
+    assert client.post("/ask", json=q).status_code == 200
+
+
+def test_no_daily_limit_by_default(client, fake_pipeline, monkeypatch):
+    monkeypatch.setattr(main, "_daily", {"day": None, "count": 0})
+    assert main.DAILY_QUESTION_LIMIT == 0
+    for _ in range(3):
+        assert client.post("/ask", json={"question": "What was revenue in 2022?"}).status_code == 200
