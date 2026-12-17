@@ -4,6 +4,7 @@ import { askStream, getHealth } from './api'
 import FilingViewer from './components/FilingViewer'
 import Message from './components/Message'
 import ResearchActivity from './components/ResearchActivity'
+import { useTheme } from './theme'
 
 // `label` is what the page shows; `question` is the FinanceBench question that is sent.
 const EXAMPLES = [
@@ -68,28 +69,53 @@ function useHealth() {
 }
 
 const STATUS = {
-  checking: { dot: 'bg-line', text: 'Checking filing search…' },
-  starting: { dot: 'bg-amber-500', text: 'Filing search is starting up…' },
-  online: { dot: 'bg-emerald-600', text: 'Filing search is online.' },
-  offline: { dot: 'bg-rust', text: 'Filing search is offline.' },
+  checking: { dot: 'bg-line-strong', text: 'Connecting…' },
+  starting: { dot: 'bg-amber-500 animate-pulse', text: 'Starting up' },
+  online: { dot: 'bg-emerald-500', text: 'Online' },
+  offline: { dot: 'bg-rust', text: 'Offline' },
 }
 
 function StatusLine({ status, onRetry, className = '' }) {
   const s = STATUS[status]
   return (
-    <p className={`flex items-center gap-3 text-ui text-ink ${className}`} role="status">
-      <span className={`h-3 w-3 shrink-0 rounded-full ${s.dot}`} />
-      <span>{s.text}</span>
+    <p className={`flex items-center gap-2 text-meta text-muted ${className}`} role="status">
+      <span className={`h-2 w-2 shrink-0 rounded-full ${s.dot}`} />
+      <span>{s.text === 'Online' ? 'Filing search online' : s.text}</span>
       {status === 'offline' && (
         <button
           type="button"
           onClick={onRetry}
-          className="font-semibold text-brand underline underline-offset-2 hover:text-brand-dark"
+          className="font-medium text-brand hover:text-brand-dark"
         >
           Retry
         </button>
       )}
     </p>
+  )
+}
+
+function ThemeSwitch({ theme, onToggle }) {
+  const dark = theme === 'dark'
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={dark ? 'Light mode' : 'Dark mode'}
+      className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-sunken hover:text-ink"
+    >
+      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8"
+           strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {dark ? (
+          <>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </>
+        ) : (
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+        )}
+      </svg>
+    </button>
   )
 }
 
@@ -100,16 +126,16 @@ function Toggle({ checked, onChange, children }) {
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex items-center gap-3 text-ui font-semibold text-ink"
+      className="flex items-center gap-2.5 text-ui font-medium text-ink"
     >
       <span
-        className={`relative inline-flex h-7 w-[52px] shrink-0 items-center rounded-full border transition-colors ${
-          checked ? 'border-brand bg-brand' : 'border-line bg-[#ece8e1]'
+        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+          checked ? 'bg-brand' : 'bg-line-strong'
         }`}
       >
         <span
-          className={`h-[22px] w-[22px] rounded-full bg-white shadow-sm transition-transform ${
-            checked ? 'translate-x-[26px]' : 'translate-x-[2px]'
+          className={`h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+            checked ? 'translate-x-[18px]' : 'translate-x-[2px]'
           }`}
         />
       </span>
@@ -122,7 +148,7 @@ function Composer({ value, onChange, onSend, onStop, loading, agent, onAgentChan
   const ready = value.trim().length >= 3
   return (
     <form
-      className="overflow-hidden rounded-lg border border-[#c9c4bb] bg-white transition-colors focus-within:border-muted"
+      className="overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-[0_1px_2px_rgba(18,22,28,0.04),0_8px_24px_-12px_rgba(18,22,28,0.12)] transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/10"
       onSubmit={(e) => {
         e.preventDefault()
         onSend()
@@ -140,9 +166,9 @@ function Composer({ value, onChange, onSend, onStop, loading, agent, onAgentChan
         }}
         placeholder="Ask a question about a filing…"
         aria-label="Question"
-        className="block max-h-60 w-full resize-none bg-white px-5 py-4 text-body text-ink outline-none placeholder:text-muted/80"
+        className="block max-h-60 w-full resize-none bg-transparent px-5 pt-4 pb-2 text-body text-ink outline-none placeholder:text-muted/70"
       />
-      <div className="flex items-center justify-between gap-4 border-t border-line bg-[#fdfcf9] px-4 py-2.5">
+      <div className="flex items-center justify-between gap-4 px-4 pt-1 pb-3">
         <Toggle checked={agent} onChange={onAgentChange}>
           Agent mode
         </Toggle>
@@ -151,7 +177,7 @@ function Composer({ value, onChange, onSend, onStop, loading, agent, onAgentChan
             type="button"
             onClick={onStop}
             title="Stop waiting for this answer (Esc)"
-            className="flex h-10 items-center gap-2 rounded-md border border-line bg-white px-5 text-ui font-semibold text-ink hover:bg-paper"
+            className="flex h-9 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-ui font-medium text-ink hover:bg-sunken"
           >
             <span className="h-2.5 w-2.5 rounded-sm bg-ink" />
             Stop
@@ -160,7 +186,7 @@ function Composer({ value, onChange, onSend, onStop, loading, agent, onAgentChan
           <button
             type="submit"
             disabled={!ready}
-            className="h-10 rounded-md bg-brand px-6 text-ui font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:bg-[#cfccc6]"
+            className="h-9 rounded-full bg-brand px-5 text-ui font-medium text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:bg-line-strong"
           >
             Ask
           </button>
@@ -174,7 +200,7 @@ function Composer({ value, onChange, onSend, onStop, loading, agent, onAgentChan
 function FollowUp({ value, onChange, onSend, onStop, loading }) {
   return (
     <form
-      className="flex items-center gap-2 rounded-lg border border-[#c9c4bb] bg-white py-1.5 pr-1.5 pl-5 transition-colors focus-within:border-muted"
+      className="flex items-center gap-2 rounded-full border border-line-strong bg-surface py-1.5 pr-1.5 pl-5 shadow-[0_8px_24px_-14px_rgba(18,22,28,0.18)] transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/10"
       onSubmit={(e) => {
         e.preventDefault()
         onSend()
@@ -185,7 +211,7 @@ function FollowUp({ value, onChange, onSend, onStop, loading }) {
         onChange={(e) => onChange(e.target.value)}
         placeholder="Ask a follow-up…"
         aria-label="Question"
-        className="min-w-0 flex-1 bg-transparent py-2 text-body text-ink outline-none placeholder:text-muted/80"
+        className="min-w-0 flex-1 bg-transparent py-1.5 text-body text-ink outline-none placeholder:text-muted/70"
       />
       {loading ? (
         <button
@@ -193,19 +219,20 @@ function FollowUp({ value, onChange, onSend, onStop, loading }) {
           onClick={onStop}
           aria-label="Stop"
           title="Stop waiting for this answer (Esc)"
-          className="flex h-11 w-14 items-center justify-center rounded-md bg-[#ece8e1] hover:bg-[#e2ddd4]"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-sunken hover:bg-line"
         >
-          <span className="h-3 w-3 rounded-sm bg-ink" />
+          <span className="h-2.5 w-2.5 rounded-[2px] bg-ink" />
         </button>
       ) : (
         <button
           type="submit"
           aria-label="Ask"
           disabled={value.trim().length < 3}
-          className="flex h-11 w-14 items-center justify-center rounded-md bg-brand text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:bg-[#cfccc6]"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:bg-line-strong"
         >
-          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true">
-            <path d="M3.4 20.4l17.45-7.48a1 1 0 0 0 0-1.84L3.4 3.6a.99.99 0 0 0-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z" />
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4"
+               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 19V5M5 12l7-7 7 7" />
           </svg>
         </button>
       )}
@@ -217,7 +244,7 @@ function Arrow() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="h-6 w-6 shrink-0 text-ink transition-transform group-hover:translate-x-1"
+      className="h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"
@@ -233,21 +260,21 @@ function Arrow() {
 function Examples({ onPick }) {
   return (
     <section className="mt-12">
-      <h2 className="font-serif text-[26px] leading-[34px] font-semibold text-ink">Example questions</h2>
-      <ul className="mt-3">
+      <h2 className="text-ui font-medium text-muted">Try an example</h2>
+      <ul className="mt-2 -mx-3">
         {EXAMPLES.map((ex) => (
-          <li key={ex.question} className="border-b border-line">
+          <li key={ex.question}>
             <button
               type="button"
               onClick={() => onPick(ex.question)}
-              className="group flex w-full items-center gap-4 py-3 text-left"
+              className="group flex w-full items-center gap-4 rounded-xl px-3 py-3 text-left transition-colors hover:bg-surface"
             >
-              <span className="flex flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-6">
-                <span className="shrink-0 sm:w-48">
-                  <span className="block text-ui font-semibold text-ink">{ex.company}</span>
-                  <span className="block text-meta text-muted">{ex.period}</span>
+              <span className="flex flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-6">
+                <span className="shrink-0 sm:w-44">
+                  <span className="text-ui font-medium text-ink">{ex.company}</span>
+                  <span className="ml-2 text-meta text-muted">{ex.period}</span>
                 </span>
-                <span className="text-body text-ink group-hover:text-brand">{ex.label}</span>
+                <span className="text-body text-ink/90 group-hover:text-ink">{ex.label}</span>
               </span>
               <Arrow />
             </button>
@@ -266,6 +293,7 @@ export default function App() {
   const [activity, setActivity] = useState(null) // live Research activity of the question on its way
   const [viewer, setViewer] = useState(null) // the open citation: {msg, doc_name, page, n, claim, question, ...}
   const { status, retry } = useHealth()
+  const { theme, toggle: toggleTheme } = useTheme()
   const bottomRef = useRef(null)
   const controllerRef = useRef(null) // AbortController of the request in flight
 
@@ -348,18 +376,23 @@ export default function App() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="border-b border-line">
-        <div className="flex items-center gap-5 px-8 py-3">
+      <header className="border-b border-line bg-surface/80 backdrop-blur">
+        <div className="flex items-center gap-3 px-6 py-3">
           <button
             type="button"
             onClick={startOver}
             title="New question"
-            className="font-serif text-[24px] leading-8 font-bold text-brand"
+            className="flex items-center gap-2 text-[17px] leading-6 font-semibold tracking-tight text-ink"
           >
+            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-ink text-[13px] font-bold text-paper">
+              Z
+            </span>
             Zecho
           </button>
-          <span className="h-7 w-px bg-line" aria-hidden="true" />
-          <span className="text-body text-ink/85">SEC filing research</span>
+          <span className="text-ui text-muted">SEC filing research</span>
+          <StatusLine status={status} onRetry={retry} className="ml-auto" />
+          <span className="h-5 w-px bg-line" aria-hidden="true" />
+          <ThemeSwitch theme={theme} onToggle={toggleTheme} />
         </div>
       </header>
 
@@ -367,15 +400,15 @@ export default function App() {
       <div className="app-body flex min-h-0 flex-1 flex-col">
       {empty ? (
         <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-5xl px-6 pt-16 pb-16">
-            <h1 className="font-serif text-[36px] leading-[44px] font-semibold tracking-[-0.01em] text-ink">
-              Ask about a filing
+          <div className="mx-auto max-w-3xl px-6 pt-20 pb-16 sm:pt-28">
+            <h1 className="font-display text-[34px] leading-[40px] font-semibold tracking-[-0.025em] text-ink sm:text-[40px] sm:leading-[46px]">
+              Ask a filing a question.
             </h1>
-            <p className="mt-2 text-body text-ink">
-              Include a company and a reporting period. Answers link to the filing page.
+            <p className="mt-3 max-w-[56ch] text-body text-muted">
+              Name the company and the period. Every figure in the answer links to the page of the 10-K, 10-Q or
+              earnings release it came from.
             </p>
             <div className="mt-8">{composer(true)}</div>
-            <StatusLine status={status} onRetry={retry} className="mt-5" />
             <Examples onPick={send} />
           </div>
         </main>
@@ -384,7 +417,7 @@ export default function App() {
           {/* The chat and the filing scroll on their own, so the answer stays in view while reading the page. */}
           <section className={`flex min-w-0 flex-1 flex-col ${viewer ? 'lg:w-[45%] lg:flex-none' : ''}`}>
             <main className="flex-1 overflow-y-auto">
-              <div className={`mx-auto space-y-7 py-8 ${viewer ? 'px-6 lg:px-12' : 'max-w-5xl px-6'}`}>
+              <div className={`mx-auto space-y-8 py-10 ${viewer ? 'px-6 lg:px-10' : 'max-w-3xl px-6'}`}>
                 {messages.map((m, i) => (
                   <Message
                     key={i}
@@ -397,14 +430,14 @@ export default function App() {
                 <div ref={bottomRef} />
               </div>
             </main>
-            <div className={`w-full pt-2 pb-6 ${viewer ? 'px-6 lg:px-12' : 'mx-auto max-w-5xl px-6'}`}>
+            <div className={`w-full pt-2 pb-6 ${viewer ? 'px-6 lg:px-10' : 'mx-auto max-w-3xl px-6'}`}>
               <FollowUp value={input} onChange={setInput} onSend={() => send(input)} onStop={stop} loading={loading} />
               {status !== 'online' && <StatusLine status={status} onRetry={retry} className="mt-3" />}
             </div>
           </section>
 
           {viewer && (
-            <aside className="fixed inset-0 z-30 lg:static lg:z-auto lg:w-[55%] lg:flex-none lg:border-l lg:border-line">
+            <aside className="fixed inset-0 z-30 lg:static lg:z-auto lg:w-[55%] lg:flex-none lg:border-l lg:border-line lg:shadow-[-12px_0_32px_-24px_rgba(18,22,28,0.25)]">
               <FilingViewer key={viewerKey} cite={viewer} onClose={() => setViewer(null)} />
             </aside>
           )}

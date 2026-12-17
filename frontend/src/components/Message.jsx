@@ -23,8 +23,8 @@ function CiteButton({ n, active, onClick }) {
       type="button"
       onClick={onClick}
       title={`Open source ${n} in the filing`}
-      className={`mx-0.5 inline-flex h-[1.15em] min-w-[1.15em] items-center justify-center rounded px-[0.3em] align-[0.1em] font-sans text-[0.65em] leading-none font-semibold text-white transition-colors ${
-        active ? 'bg-brand-dark ring-2 ring-brand/30' : 'bg-brand hover:bg-brand-dark'
+      className={`mx-0.5 inline-flex h-[1.25em] min-w-[1.25em] items-center justify-center rounded-full px-[0.35em] align-[0.12em] font-sans text-[0.62em] leading-none font-semibold transition-colors ${
+        active ? 'bg-brand text-white ring-4 ring-brand/15' : 'bg-brand-soft text-brand hover:bg-brand hover:text-white'
       }`}
     >
       {n}
@@ -47,7 +47,7 @@ function InlineText({ text, onCite, activeN }) {
 
 function DocIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-muted" fill="none" stroke="currentColor"
+    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-brand" fill="none" stroke="currentColor"
          strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
       <path d="M14 3v5h5M9 13h6M9 17h6" />
@@ -61,15 +61,15 @@ function Sources({ sources, meta, onOpen }) {
   const [open, setOpen] = useState(false)
   if (!sources?.length) return null
   return (
-    <div className="mt-6 border-y border-line">
+    <div className="mt-6 border-t border-line">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between py-3.5 text-left text-body text-ink hover:text-brand"
+        className="flex w-full items-center justify-between py-3 text-left text-ui font-medium text-muted hover:text-ink"
       >
-        Retrieved sources ({sources.length})
-        <svg viewBox="0 0 24 24" className={`h-5 w-5 transition-transform ${open ? 'rotate-90' : ''}`} fill="none"
+        {sources.length} passages searched
+        <svg viewBox="0 0 24 24" className={`h-4 w-4 transition-transform ${open ? 'rotate-90' : ''}`} fill="none"
              stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M9 6l6 6-6 6" />
         </svg>
@@ -78,14 +78,16 @@ function Sources({ sources, meta, onOpen }) {
         <div className="pb-4">
           <ol className="space-y-2">
             {sources.map((s) => (
-              <li key={s.n} className="rounded-md border border-line bg-white p-3">
+              <li key={s.n} className="rounded-xl border border-line bg-surface p-3.5">
                 <button
                   type="button"
                   onClick={() => onOpen(s)}
                   className="mb-1 flex flex-wrap items-center gap-x-2 text-left text-meta text-muted hover:text-brand"
                 >
-                  <span className="font-semibold text-ink">[{s.n}]</span>
-                  <span className="underline underline-offset-2">
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-soft px-1 text-[11px] font-semibold text-brand">
+                    {s.n}
+                  </span>
+                  <span className="font-medium text-ink hover:text-brand">
                     {s.company ? `${s.company} · ` : ''}
                     {sourceLabel(s)}
                   </span>
@@ -136,17 +138,17 @@ function AssistantMessage({ data, onCite, active }) {
   return (
     <div>
       {data.abstained && (
-        <span className="mb-3 inline-block rounded-full bg-[#f3e4dc] px-3 py-0.5 text-meta font-semibold text-rust">
+        <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-rust-soft px-3 py-1 text-meta font-medium text-rust">
           Abstained: not enough evidence in the filings
         </span>
       )}
       {headline && (
-        <p className="font-serif text-[32px] leading-[42px] font-semibold text-ink">
+        <p className="font-display text-[26px] leading-[34px] font-semibold tracking-[-0.02em] text-ink">
           <InlineText text={headline} onCite={(n) => open(n)} activeN={activeN} />
         </p>
       )}
       {rest && (
-        <p className={`text-body whitespace-pre-wrap text-ink ${headline ? 'mt-3' : ''}`}>
+        <p className={`max-w-[68ch] text-body whitespace-pre-wrap text-ink/90 ${headline ? 'mt-3' : ''}`}>
           <InlineText text={rest} onCite={(n) => open(n)} activeN={activeN} />
         </p>
       )}
@@ -161,12 +163,12 @@ function AssistantMessage({ data, onCite, active }) {
                 type="button"
                 onClick={() => c.n && open(c.n)}
                 title={`${c.company ?? c.doc_name}, page ${c.page_label}`}
-                className={`flex items-center gap-2 rounded-md border px-3.5 py-2 text-ui transition-colors ${
-                  isActive ? 'border-brand bg-[#eef3ef]' : 'border-line bg-paper hover:border-muted'
+                className={`flex items-center gap-2 rounded-full border py-1.5 pr-3.5 pl-2.5 text-ui transition-colors ${
+                  isActive ? 'border-brand bg-brand-soft' : 'border-line bg-surface hover:border-line-strong hover:bg-sunken'
                 }`}
               >
                 <DocIcon />
-                <span className="text-brand underline underline-offset-4">
+                <span className="font-medium text-ink">
                   {[c.form, c.date, `p. ${c.page_label}`].filter(Boolean).join(' · ')}
                 </span>
               </button>
@@ -183,7 +185,7 @@ function AssistantMessage({ data, onCite, active }) {
 export default function Message({ message, onCite, active }) {
   if (message.role === 'user') {
     return (
-      <div className="ml-auto w-fit max-w-[85%] rounded-lg bg-[#efeae1] px-5 py-3.5 text-body whitespace-pre-wrap text-ink">
+      <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-sunken px-4 py-2.5 text-body whitespace-pre-wrap text-ink">
         {message.text}
       </div>
     )
@@ -193,8 +195,8 @@ export default function Message({ message, onCite, active }) {
   }
   if (message.role === 'error') {
     return (
-      <div className="rounded-lg border border-rust/40 bg-white px-5 py-4 text-body text-ink">
-        <span className="font-semibold text-rust">Error:</span> {message.text}
+      <div className="rounded-xl border border-rust/30 bg-rust-soft px-4 py-3 text-ui text-ink">
+        <span className="font-medium text-rust">The question was not answered.</span> {message.text}
       </div>
     )
   }

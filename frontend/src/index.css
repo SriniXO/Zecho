@@ -1,17 +1,46 @@
 @import "tailwindcss";
 
-/* Type and colours of the Zecho design: Source Serif 4 for headings, Source Sans 3 for everything else. */
+/* Zecho: crisp and current, built for checking a number against its page. One sans family (Geist) for
+   everything, tabular figures, a cool neutral canvas, pen blue for citations and actions, and a marker
+   yellow only where a passage on a filing page is highlighted. */
 @theme {
-  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --color-paper: #fbf8f2; /* page background */
-  --color-ink: #1c1b19; /* body text */
-  --color-muted: #6f6a62; /* dates, secondary text */
-  --color-line: #dcd7ce; /* borders and dividers */
-  --color-brand: #1f4a36; /* wordmark, links, primary button */
-  --color-brand-dark: #173a2a;
-  --color-rust: #b4532a; /* offline dot */
+  --color-paper: #f5f6f4; /* page background */
+  --color-surface: #ffffff; /* panels, question box */
+  --color-sunken: #eceff1; /* user question, hovered rows, page canvas */
+  --color-ink: #12161c; /* body text */
+  --color-muted: #5e6672; /* dates, secondary text */
+  --color-line: #dde1e4; /* borders and dividers */
+  --color-line-strong: #c4cad1; /* input borders, pending steps */
+  --color-brand: #2343c4; /* links, citations, primary button */
+  --color-brand-dark: #1a3399;
+  --color-brand-soft: #e9edfb; /* selected citation, active chip */
+  --color-marker: #fbe08a; /* passage highlight on the filing page */
+  --color-rust: #b42318; /* offline, errors, abstained */
+  --color-rust-soft: #fdecea;
+}
+
+/* Dark theme: the same tokens with dark values, switched by <html data-theme="dark"> (see theme.js).
+   Filing pages stay white like paper; only the app around them turns dark. */
+:root {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #0e1116;
+  --color-surface: #161a21;
+  --color-sunken: #1f242c;
+  --color-ink: #e6e9ee;
+  --color-muted: #98a1ad;
+  --color-line: #2a3039;
+  --color-line-strong: #3b434e;
+  --color-brand: #5f7ff2;
+  --color-brand-dark: #7d97f6;
+  --color-brand-soft: #1e2949;
+  --color-rust: #f97066;
+  --color-rust-soft: #3a1e1c;
 }
 
 html,
@@ -22,26 +51,32 @@ body,
 
 body {
   @apply bg-paper font-sans text-ink antialiased;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "ss01";
 }
 
-/* Text sizes from the design (size / line height). */
+/* Text sizes (size / line height). */
 @utility text-body {
-  font-size: 17px;
-  line-height: 26px;
+  font-size: 15.5px;
+  line-height: 25px;
 }
 @utility text-ui {
-  font-size: 15px;
-  line-height: 22px;
-}
-@utility text-meta {
   font-size: 14px;
   line-height: 20px;
 }
+@utility text-meta {
+  font-size: 13px;
+  line-height: 18px;
+}
 
-/* How big the page under the header is drawn: 1 = the sizes in the design table, 0.85 = 85%.
-   The header stays at full size. */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Kept for the layout in App.jsx; the sizes above are already the final ones, so no scaling. */
 :root {
-  --body-zoom: 0.85;
+  --body-zoom: 1;
 }
 .app-body {
   zoom: var(--body-zoom);

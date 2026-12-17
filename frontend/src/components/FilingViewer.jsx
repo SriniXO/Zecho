@@ -11,14 +11,14 @@ function IconButton({ label, onClick, disabled, children }) {
       disabled={disabled}
       aria-label={label}
       title={label}
-      className="flex h-10 w-11 items-center justify-center rounded-md border border-line bg-white text-ink hover:bg-paper disabled:cursor-not-allowed disabled:opacity-40"
+      className="flex h-8 w-8 items-center justify-center rounded-lg text-ink hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-35"
     >
       {children}
     </button>
   )
 }
 
-const Svg = ({ d, className = 'h-5 w-5' }) => (
+const Svg = ({ d, className = 'h-4 w-4' }) => (
   <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"
        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={d} />
@@ -72,55 +72,56 @@ export default function FilingViewer({ cite, onClose }) {
   const subtitle = [info?.form ?? cite.form, info?.date ?? cite.date].filter(Boolean).join(' · ')
 
   return (
-    <div className="flex h-full flex-col bg-paper">
-      <div className="flex items-start justify-between gap-4 border-b border-line px-8 py-5">
+    <div className="flex h-full flex-col bg-surface">
+      <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
         <div className="min-w-0">
-          <h2 className="font-serif text-[28px] leading-9 font-bold text-ink">{company}</h2>
-          {subtitle && <p className="mt-0.5 text-body text-ink">{subtitle}</p>}
+          <h2 className="truncate text-[17px] leading-6 font-semibold tracking-tight text-ink">{company}</h2>
+          {subtitle && <p className="text-meta text-muted">{subtitle}</p>}
         </div>
         <button type="button" onClick={onClose} aria-label="Close filing" title="Close (Esc)"
-                className="-mr-2 rounded-md p-2 text-ink hover:bg-[#ece8e1]">
-          <Svg d="M6 6l12 12M18 6L6 18" className="h-7 w-7" />
+                className="-mr-2 rounded-lg p-1.5 text-muted hover:bg-sunken hover:text-ink">
+          <Svg d="M6 6l12 12M18 6L6 18" className="h-5 w-5" />
         </button>
       </div>
 
-      <div className="flex items-center gap-3 border-b border-line bg-white px-8 py-3">
+      <div className="flex items-center gap-1.5 border-b border-line bg-surface px-6 py-2">
         <IconButton label="Previous page" onClick={() => goTo(page - 1)} disabled={page <= 0}>
           <Svg d="M15 6l-6 6 6 6" />
         </IconButton>
-        <span className="w-24 text-center text-ui text-ink" title={nPages ? `of ${nPages}` : undefined}>
+        <span className="w-28 text-center text-meta text-ink" title={nPages ? `of ${nPages}` : undefined}>
           Page {page + 1}
+          {nPages ? <span className="text-muted"> of {nPages}</span> : null}
         </span>
         <IconButton label="Next page" onClick={() => goTo(page + 1)} disabled={nPages != null && page >= nPages - 1}>
           <Svg d="M9 6l6 6-6 6" />
         </IconButton>
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-1.5">
           <IconButton label="Zoom out" onClick={() => zoomBy(-1)} disabled={zoom === ZOOMS[0]}>
             <Svg d="M5 12h14" />
           </IconButton>
-          <span className="w-14 text-center text-ui text-ink">{zoom}%</span>
+          <span className="w-12 text-center text-meta text-ink">{zoom}%</span>
           <IconButton label="Zoom in" onClick={() => zoomBy(1)} disabled={zoom === ZOOMS.at(-1)}>
             <Svg d="M12 5v14M5 12h14" />
           </IconButton>
-          <span className="mx-2 h-8 w-px bg-line" aria-hidden="true" />
+          <span className="mx-1.5 h-5 w-px bg-line" aria-hidden="true" />
           <a href={pdfUrl(cite.doc_name, page)} target="_blank" rel="noopener noreferrer"
              aria-label="Open the PDF in a new tab" title="Open the PDF in a new tab"
-             className="rounded-md p-2 text-ink hover:bg-paper">
-            <Svg d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" className="h-6 w-6" />
+             className="flex h-8 w-8 items-center justify-center rounded-lg text-ink hover:bg-sunken">
+            <Svg d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
           </a>
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto bg-[#e4e1db] px-12 py-5">
+      <div className="flex-1 overflow-auto bg-sunken px-10 py-6">
         {onCitedPage && passage && !passage.boxes.length && (
-          <p className="mx-auto mb-3 max-w-xl rounded-md bg-white/80 px-4 py-2 text-center text-meta text-muted">
+          <p className="mx-auto mb-3 max-w-xl rounded-full bg-surface px-4 py-1.5 text-center text-meta text-muted shadow-sm">
             {passage.error
               ? `Could not load the highlight: ${passage.error}`
               : `The exact passage could not be located on this page; the answer cites page ${cite.page + 1}.`}
           </p>
         )}
-        <div className="relative mx-auto bg-white shadow-sm" style={{ width: `${zoom}%`, minWidth: 280 }}>
+        <div className="relative mx-auto rounded-sm bg-white shadow-[0_1px_3px_rgba(18,22,28,0.08),0_12px_32px_-16px_rgba(18,22,28,0.25)]" style={{ width: `${zoom}%`, minWidth: 280 }}>
           <img
             key={`${page}-${zoom > 125}`}
             src={pageImageUrl(cite.doc_name, page, zoom > 125 ? 3 : 2)}
@@ -137,7 +138,7 @@ export default function FilingViewer({ cite, onClose }) {
             boxes.map(([x0, y0, x1, y1], i) => (
               <span
                 key={i}
-                className="pointer-events-none absolute rounded-[2px] bg-[#fbe08a]/70 mix-blend-multiply"
+                className="pointer-events-none absolute rounded-[2px] bg-marker/70 mix-blend-multiply"
                 style={{ left: pct(x0, passage.width), top: pct(y0, passage.height),
                          width: pct(x1 - x0, passage.width), height: pct(y1 - y0, passage.height) }}
               />
@@ -145,7 +146,7 @@ export default function FilingViewer({ cite, onClose }) {
           {loaded && anchor && (
             <span
               ref={markRef}
-              className="absolute flex h-6 min-w-6 -translate-x-full -translate-y-1/2 items-center justify-center rounded bg-brand px-1 text-[14px] leading-none font-semibold text-white"
+              className="absolute flex h-6 min-w-6 -translate-x-full -translate-y-1/2 items-center justify-center rounded-full bg-brand px-1.5 text-[12px] leading-none font-semibold text-white shadow-sm"
               style={{ left: `calc(${pct(anchor[0], passage.width)} - 8px)`,
                        top: pct((anchor[1] + anchor[3]) / 2, passage.height) }}
             >
