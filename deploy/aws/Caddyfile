@@ -1,0 +1,6 @@
+# HTTPS for the backend; DOMAIN comes from .env (e.g. 13-233-10-5.sslip.io, which points at that IP).
+{$DOMAIN} {
+	reverse_proxy zecho:7860 {
+		flush_interval -1  # pass /ask/stream progress lines on at once
+	}
+}

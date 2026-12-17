@@ -1,6 +1,7 @@
 """Assemble (and optionally upload) the hosted backend: a Hugging Face Docker Space plus a private dataset.
 
     python -m scripts.prepare_deploy --out D:/ledgertrace/deploy
+    python -m scripts.prepare_deploy --out D:/ledgertrace/deploy --upload-data --data NAME/zecho-data
     python -m scripts.prepare_deploy --out D:/ledgertrace/deploy --upload --space NAME/zecho --data NAME/zecho-data
 
 Writes two folders under --out:
@@ -11,7 +12,8 @@ Writes two folders under --out:
              data/raw/financebench_document_information.jsonl and qdrant/<collection>.snapshot, the one
              Qdrant collection the live /ask config searches (taken from the running Qdrant).
 
---upload creates the Space (Docker) and the dataset (private) if needed and uploads both, with the token in
+--upload-data creates the dataset (private) if needed and uploads data/ only: what the AWS server
+(deploy/aws) downloads. --upload also creates the Space (Docker) and the dataset (private) if needed and uploads both, with the token in
 HF_TOKEN (.env or environment; it needs write access). It also sets the Space variables DATA_REPO and
 DAILY_QUESTION_LIMIT. The secrets LLM_API_KEY and HF_TOKEN are never sent from here: add them in the Space
 settings yourself.
@@ -89,16 +91,26 @@ def build_data(out: Path, collection: str) -> Path:
     return data
 
 
-def upload(space_dir: Path, data_dir: Path, space: str, data_repo: str, daily_limit: int) -> None:
+def hf_api():
     from huggingface_hub import HfApi
 
     token = os.getenv("HF_TOKEN")
     if not token:
         raise SystemExit("set HF_TOKEN (a Hugging Face token with write access) in .env to upload")
-    api = HfApi(token=token)
+    return HfApi(token=token)
+
+
+def upload_data(data_dir: Path, data_repo: str) -> None:
+    api = hf_api()
     api.create_repo(data_repo, repo_type="dataset", private=True, exist_ok=True)
     api.upload_folder(repo_id=data_repo, repo_type="dataset", folder_path=data_dir,
                       commit_message="Zecho data: PDFs, filing metadata, Qdrant snapshot")
+    print(f"Data:    https://huggingface.co/datasets/{data_repo} (private)")
+
+
+def upload(space_dir: Path, data_dir: Path, space: str, data_repo: str, daily_limit: int) -> None:
+    upload_data(data_dir, data_repo)
+    api = hf_api()
     api.create_repo(space, repo_type="space", space_sdk="docker", exist_ok=True)
     api.add_space_variable(space, "DATA_REPO", data_repo)
     api.add_space_variable(space, "DAILY_QUESTION_LIMIT", str(daily_limit))
@@ -114,6 +126,7 @@ def main() -> None:
     ap.add_argument("--config", default=os.getenv("ASK_CONFIG", "08_fast_dense_filter"),
                     help="the /ask config whose Qdrant collection is shipped")
     ap.add_argument("--skip-data", action="store_true", help="only rebuild space/ (code changes)")
+    ap.add_argument("--upload-data", action="store_true", help="upload data/ only (needs --data); for deploy/aws")
     ap.add_argument("--upload", action="store_true", help="upload to Hugging Face (needs --space and --data)")
     ap.add_argument("--space", help="Space id, e.g. your-name/zecho")
     ap.add_argument("--data", help="dataset id for the data, e.g. your-name/zecho-data (created private)")
@@ -128,6 +141,10 @@ def main() -> None:
         build_data(args.out, collection)
         size = sum(f.stat().st_size for f in data_dir.rglob("*") if f.is_file()) / 1e6
         print(f"data/  -> {data_dir} ({size:.0f} MB; collection {collection})")
+    if args.upload_data and not args.upload:
+        if not args.data:
+            raise SystemExit("--upload-data needs --data")
+        upload_data(data_dir, args.data)
     if args.upload:
         if not (args.space and args.data):
             raise SystemExit("--upload needs --space and --data")

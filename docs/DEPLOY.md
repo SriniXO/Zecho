@@ -1,53 +1,72 @@
 # Hosting Zecho
 
-The page runs on **Vercel**; the backend (FastAPI + bge-m3 + Qdrant + the PDFs) runs in a **Hugging Face Docker
-Space**, because Vercel cannot hold a 2.3 GB model or a database. Vercel forwards `/api/*` to the Space
+The page runs on **Vercel**; the backend (FastAPI + bge-m3 + Qdrant + the PDFs) runs on an **AWS EC2** server,
+because Vercel functions cannot hold a 2.3 GB model or a database. Vercel forwards `/api/*` to the server
 (`frontend/vercel.json`), so the page code is the same as locally.
 
 ```
-zecho.vercel.app (or your domain)  --/api/*-->  your-name-zecho.hf.space  -->  Groq
-        Vercel: React page                      Space: API + Qdrant + PDFs
+<project>.vercel.app (or your domain) --/api/*--> https://<ip-with-dashes>.sslip.io --> Groq
+        Vercel: React page                         EC2: Caddy (HTTPS) -> API + Qdrant
+                                                        data from a private Hugging Face dataset
 ```
 
 | Part | Where it comes from |
 |---|---|
-| Space code | `deploy/hf_space/` (Dockerfile, `start.sh`, pinned `requirements.txt`) + `backend/app` + `backend/eval/configs` |
-| Space data | a **private** Hugging Face dataset: the 84 PDFs, `documents.jsonl`, the FinanceBench document info and a snapshot of the one Qdrant collection `/ask` uses (`chunks_section_800_100_prefix`), about 400 MB. `start.sh` downloads it and restores Qdrant on startup |
+| Server code | `deploy/aws/` (Dockerfile, docker-compose.yml, Caddyfile, setup.sh) + `backend/app`, `backend/eval/configs`, `deploy/hf_space/requirements.txt` and `start.sh` |
+| Data | the **private** Hugging Face dataset `SrinivAI/zecho-data`: the 84 PDFs, `documents.jsonl`, the FinanceBench document info and a snapshot of the one Qdrant collection `/ask` uses (`chunks_section_800_100_prefix`), about 400 MB. Downloaded once at first start, then kept in Docker volumes |
 | bge-m3 | baked into the image at build time (pinned revision) |
+| HTTPS | Caddy, with a free certificate for `<ip-with-dashes>.sslip.io` (a name that points at the server's IP; no domain to buy) |
 
-## 1. Backend on Hugging Face (once)
+## 0. The data dataset (done once; already done for SrinivAI/zecho-data)
 
-1. Make an account at huggingface.co. Under Settings -> Access Tokens create a **write** token and put it in
-   your own `.env` as `HF_TOKEN=...` (never commit it).
-2. With Docker running (Qdrant holds the collection), from `backend/`:
+With Docker running (Qdrant holds the collection) and a Hugging Face **write** token in `.env` as `HF_TOKEN`,
+from `backend/`:
+
+```
+python -m scripts.prepare_deploy --out D:/ledgertrace/deploy --upload-data --data SrinivAI/zecho-data
+```
+
+## 1. Backend on AWS EC2 (once)
+
+1. AWS console -> EC2 -> **Launch instance**:
+   - Region: Asia Pacific (Mumbai) `ap-south-1` (closest to Groq's and our users' traffic in India; any works)
+   - Image: **Ubuntu Server 24.04 LTS**
+   - Instance type: **t3.medium** (2 vCPU, 4 GB RAM; the minimum for bge-m3 + Qdrant) or t3.large (8 GB) for headroom
+   - Key pair: create one and keep the `.pem` file
+   - Network: allow **SSH (22)**, **HTTP (80)** and **HTTPS (443)** from anywhere
+   - Storage: **30 GB** gp3
+2. Optional but recommended: EC2 -> Elastic IPs -> allocate one and associate it with the instance, so the address
+   (and the sslip.io name) does not change when the instance is stopped and started.
+3. Connect (EC2 -> the instance -> **Connect** -> EC2 Instance Connect opens a terminal in the browser), then:
 
    ```
-   python -m scripts.prepare_deploy --out D:/ledgertrace/deploy --upload --space YOUR-NAME/zecho --data YOUR-NAME/zecho-data
+   curl -fsSL https://raw.githubusercontent.com/SriniXO/Zecho/main/deploy/aws/setup.sh | bash
+   nano ~/Zecho/deploy/aws/.env      # fill in LLM_API_KEY and HF_TOKEN (a Hugging Face READ token)
+   bash ~/Zecho/deploy/aws/setup.sh
    ```
 
-   This creates the private dataset and the Space, uploads both and sets the variables `DATA_REPO` and
-   `DAILY_QUESTION_LIMIT` (80 by default). It prints the API URL, e.g. `https://your-name-zecho.hf.space`.
-3. In the Space: Settings -> Variables and secrets -> add two **secrets**:
-   - `LLM_API_KEY`: the LLM key (preferably a separate Groq key just for hosting)
-   - `HF_TOKEN`: a **read** token, so the Space can download the private dataset
-4. The Space builds (about 10-15 min the first time) and starts. Check `https://your-name-zecho.hf.space/health`
-   shows `"ready": true`.
-
-Code change later: `python -m scripts.prepare_deploy --out D:/ledgertrace/deploy --skip-data --upload --space ... --data ...`.
+   The first build takes about 10-15 minutes; then `https://<ip-with-dashes>.sslip.io/health` shows `"ready": true`
+   (the DOMAIN line in `.env` has the exact name).
+4. Code changes later: `cd ~/Zecho && git pull && cd deploy/aws && sudo docker compose up -d --build`.
 
 ## 2. Page on Vercel (once)
 
-1. Put the Space URL in `frontend/vercel.json` (replace `HF-USERNAME-zecho.hf.space`), commit and push.
+1. Put the backend's name in `frontend/vercel.json` (replace `BACKEND-DOMAIN`, e.g. `13-233-10-5.sslip.io`),
+   commit and push.
 2. vercel.com -> Add New -> Project -> import the GitHub repo -> **Root Directory: `frontend`** (framework Vite
    is detected) -> Deploy. You get `https://<project>.vercel.app`.
 3. Own domain: Project -> Settings -> Domains -> add it and set the DNS records Vercel shows.
 
 Every push to `main` redeploys the page.
 
-## Limits to know
+## Costs and limits to know
 
-- The Space has no login: anyone with the link spends the LLM key. `DAILY_QUESTION_LIMIT` caps questions per UTC
+- EC2 is not free: a t3.medium is roughly USD 30-35 a month in Mumbai (plus about USD 3.6 a month for a public IPv4
+  address). New AWS accounts get free-plan credits; check the Billing page and set a **budget alert**. Stop the
+  instance when it is not needed (the volumes, and so the data, are kept; without an Elastic IP the address changes).
+- The server has no login: anyone with the link spends the LLM key. `DAILY_QUESTION_LIMIT` caps questions per UTC
   day (agent mode counts as one question but makes 3-5 LLM calls).
-- A free Space sleeps after about 48 h without visits; the first visit after that waits a few minutes.
 - Vercel stops a proxied request after a time limit; agent-mode answers that take minutes may be cut off.
 - The FinanceBench PDF license is not stated upstream (see CLAUDE.md); the hosted viewer serves those PDFs.
+- `deploy/hf_space/` (a Hugging Face Docker Space) also works but needs a paid Hugging Face PRO account: free
+  Docker Spaces were refused with HTTP 402.

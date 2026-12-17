@@ -1,0 +1,30 @@
+# Zecho backend on one server: the API container (with Qdrant inside) behind Caddy, which gets an HTTPS
+# certificate for DOMAIN automatically. Run from this folder:  sudo docker compose up -d --build
+services:
+  zecho:
+    build:
+      context: ../..
+      dockerfile: deploy/aws/Dockerfile
+    env_file: .env
+    restart: unless-stopped
+    volumes:
+      - zecho_data:/home/user/zecho/data        # PDFs + snapshot, downloaded once
+      - qdrant_storage:/home/user/qdrant/storage # restored collection, kept across restarts
+
+  caddy:
+    image: caddy:2
+    env_file: .env
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - zecho
+
+volumes:
+  zecho_data:
+  qdrant_storage:
+  caddy_data:
