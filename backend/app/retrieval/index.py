@@ -18,7 +18,7 @@ from collections.abc import Callable, Iterable
 import numpy as np
 from qdrant_client import QdrantClient, models
 
-from app.config import QDRANT_URL
+from app.config import QDRANT_API_KEY, QDRANT_CLOUD_URL, QDRANT_URL
 from app.retrieval import bm25
 from app.retrieval.embed import DIM, EmbeddingCache
 
@@ -33,6 +33,14 @@ INTEGER_FIELDS = ["year", "quarter", "page"]
 
 def get_client(url: str = QDRANT_URL) -> QdrantClient:
     return QdrantClient(url=url, timeout=60)
+
+
+def get_cloud_client(**kwargs) -> QdrantClient:
+    """The Qdrant Cloud cluster in .env. Its server is newer than our pinned client, which only uses calls that
+    both support, so the version warning is switched off."""
+    if not QDRANT_CLOUD_URL or not QDRANT_API_KEY:
+        raise RuntimeError("Set QDRANT_CLOUD_URL and QDRANT_API_KEY in the repo-root .env")
+    return QdrantClient(url=QDRANT_CLOUD_URL, api_key=QDRANT_API_KEY, timeout=60, check_compatibility=False, **kwargs)
 
 
 def collection_name(chunker: str) -> str:

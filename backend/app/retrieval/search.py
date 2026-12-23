@@ -40,11 +40,11 @@ from itertools import zip_longest
 import numpy as np
 from qdrant_client import QdrantClient, models
 
-from app import progress
+from app import config, progress
 from app.retrieval import bm25, rerank
 from app.retrieval import filters as qfilters
-from app.retrieval.embed import embed_queries, load_model, normalize
-from app.retrieval.index import BM25, DENSE, collection_name, get_client, point_id
+from app.retrieval.embed import embed_queries, load_query_model, normalize
+from app.retrieval.index import BM25, DENSE, collection_name, get_client, get_cloud_client, point_id
 
 RRF_K = 60
 DEFAULTS = {"chunking": "fixed_800_100", "top_k": 5, "dense": True, "bm25": False, "reranker": False,
@@ -66,20 +66,25 @@ def retrieval_config(cfg: dict | None) -> dict:
     return out
 
 
-@lru_cache(maxsize=1)
-def _client():
+@lru_cache(maxsize=16)
+def _client(collection: str) -> QdrantClient:
+    """Qdrant Cloud if it is set up and holds the collection, else the local Qdrant (the other ablation rows)."""
+    if config.QDRANT_CLOUD_URL:
+        cloud = get_cloud_client()
+        if cloud.collection_exists(collection):
+            return cloud
     return get_client()
 
 
 @lru_cache(maxsize=1024)
 def _query_vector(question: str) -> tuple[float, ...]:
     """Same model and settings as the chunks (embed.py); kept in memory, not in the shared shard folder."""
-    vec = np.array(load_model().embed_documents([question]), dtype=np.float32)
+    vec = np.array(load_query_model().embed_documents([question]), dtype=np.float32)
     return tuple(normalize(vec)[0].tolist())
 
 
 def _search(collection: str, using: str, query, limit: int, flt, client: QdrantClient | None = None) -> list[dict]:
-    hits = (client or _client()).query_points(collection, query=query, using=using, limit=limit,
+    hits = (client or _client(collection)).query_points(collection, query=query, using=using, limit=limit,
                                               query_filter=flt, with_payload=True).points
     return [{**h.payload, "score": h.score} for h in hits]
 

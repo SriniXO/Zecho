@@ -21,8 +21,10 @@ import uuid
 from functools import lru_cache
 from pathlib import Path
 
+import httpx
 import numpy as np
 
+from app import config
 from app.config import PROCESSED_DIR  # also loads .env (HF_HOME) before any Hugging Face import
 
 MODEL_NAME = "BAAI/bge-m3"
@@ -92,6 +94,56 @@ def load_model(model: str = MODEL_NAME, revision: str = MODEL_REVISION):
         model_kwargs={"device": "cpu", "revision": revision},
         encode_kwargs={"normalize_embeddings": True, "batch_size": 8},
     )
+
+
+class EmbeddingServiceError(RuntimeError):
+    """The hosted embedding service failed; the message is safe to show (no account id or token)."""
+
+
+class CloudflareEmbeddings:
+    """bge-m3 on Cloudflare Workers AI, for live questions: nothing to load, about 0.5 s a call.
+
+    Checked against the local model on the 50 tuning questions: cosine >= 0.99998, same top 5 for all of them.
+    """
+
+    URL = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/@cf/baai/bge-m3"
+    RETRY_WAITS_S = (1, 3)  # after a timeout, HTTP 429 or 5xx
+
+    def __init__(self, account: str, token: str, transport: httpx.BaseTransport | None = None):
+        self._url = self.URL.format(account=account)
+        self._http = httpx.Client(headers={"Authorization": f"Bearer {token}"}, timeout=20, transport=transport)
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        for wait in (*self.RETRY_WAITS_S, None):
+            try:
+                resp = self._http.post(self._url, json={"text": texts})
+                problem = f"HTTP {resp.status_code}"
+                if resp.status_code == 200:
+                    vectors = resp.json()["result"]["data"]
+                    if len(vectors) != len(texts) or any(len(v) != DIM for v in vectors):
+                        raise EmbeddingServiceError("Cloudflare returned embeddings of an unexpected shape.")
+                    return vectors
+                if resp.status_code != 429 and resp.status_code < 500:
+                    break  # a wrong account id or token does not fix itself
+            except httpx.TransportError as exc:
+                problem = type(exc).__name__
+            if wait is not None:
+                time.sleep(wait)
+        raise EmbeddingServiceError(f"Cloudflare could not embed the question ({problem}). Check CLOUDFLARE_ACCOUNT_ID "
+                                    "and CLOUDFLARE_API_TOKEN, or the free daily limit; without them the local "
+                                    "model is used.")
+
+
+@lru_cache(maxsize=1)
+def _cloudflare(account: str, token: str) -> CloudflareEmbeddings:
+    return CloudflareEmbeddings(account, token)
+
+
+def load_query_model():
+    """The model for live questions: Cloudflare's bge-m3 when it is set up in .env, else the local one."""
+    if config.CLOUDFLARE_ACCOUNT_ID and config.CLOUDFLARE_API_TOKEN:
+        return _cloudflare(config.CLOUDFLARE_ACCOUNT_ID, config.CLOUDFLARE_API_TOKEN)
+    return load_model()
 
 
 def embed_texts(texts: list[str], cache: EmbeddingCache | None = None, model=None,

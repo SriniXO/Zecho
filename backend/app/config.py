@@ -21,6 +21,15 @@ DOCUMENTS_FILE = RAW_DIR / "financebench_document_information.jsonl"
 FINANCEBENCH_RAW_URL = "https://raw.githubusercontent.com/patronus-ai/financebench/main"
 
 QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
+# Optional Qdrant Cloud cluster. When set, questions are searched there (no Docker needed); the index-building
+# scripts keep using QDRANT_URL. Filled from the local index with `python -m scripts.push_to_cloud`.
+QDRANT_CLOUD_URL = os.getenv("QDRANT_CLOUD_URL", "").strip()
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY", "").strip() or None
+
+# Optional Cloudflare Workers AI. When both are set, live questions are embedded by its hosted bge-m3 (same vectors
+# as ours) and the 2.3 GB model is not loaded here. Chunks are always embedded with the local, pinned model.
+CLOUDFLARE_ACCOUNT_ID = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
+CLOUDFLARE_API_TOKEN = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
 
 # LLM: any OpenAI-compatible provider (Groq, Nebius, OpenAI, OpenRouter, ...). Each team member uses their
 # own key in their own .env (LLM_API_KEY, LLM_PROVIDER, LLM_BASE_URL, LLM_MODEL): see app/llm/providers.py.

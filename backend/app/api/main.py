@@ -28,6 +28,7 @@ from app.api import filings
 from app.llm.answer import answer
 from app.llm.client import LLMConfigError, complete
 from app.llm.providers import describe, model_name
+from app.retrieval.embed import EmbeddingServiceError
 from app.retrieval.search import retrieve
 
 PING_PROMPT = "Reply with exactly one word: pong"
@@ -59,9 +60,9 @@ def warm_up(name: str = ASK_CONFIG) -> None:
     """Load the models the default config needs, so the first question is not ~20 s slower than the rest."""
     try:
         from app.retrieval import rerank
-        from app.retrieval.embed import load_model
+        from app.retrieval.embed import load_query_model
 
-        load_model()
+        load_query_model()
         cfg = yaml.safe_load((CONFIGS_DIR / f"{name}.yaml").read_text(encoding="utf-8"))
         if cfg.get("retrieval", {}).get("reranker"):
             rerank.load_model()
@@ -193,8 +194,11 @@ def upstream_errors():
     except openai.APIConnectionError as exc:
         raise HTTPException(status_code=502, detail=f"Could not reach the {_provider()} API.") from exc
     except (ResponseHandlingException, UnexpectedResponse) as exc:
-        raise HTTPException(status_code=503, detail="Qdrant is not reachable or the index is missing; "
-                                                    "run `docker compose up -d qdrant` and build the index.") from exc
+        raise HTTPException(status_code=503, detail="Qdrant is not reachable or the index is missing. "
+                                                    "Local: run `docker compose up -d qdrant` and build the index. "
+                                                    "Qdrant Cloud: check that the cluster is running.") from exc
+    except EmbeddingServiceError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
 def count_question(limit: int | None = None) -> None:

@@ -99,7 +99,7 @@ Zecho/
 ## Prerequisites
 
 - Miniconda (Python 3.11)
-- Docker Desktop (for Qdrant)
+- Docker Desktop (for Qdrant; not needed to run the app once it uses [Qdrant Cloud](#without-docker-qdrant-cloud))
 - An LLM API key (each team member uses their own): a free Groq key from [console.groq.com](https://console.groq.com), or a key from Nebius, OpenAI, OpenRouter or any OpenAI-compatible provider
 - About 5 GB of disk for model files, and a laptop CPU is enough (no GPU needed)
 
@@ -196,6 +196,25 @@ uvicorn app.api.main:app --reload --port 8000
 The app runs on:
 * API: `http://localhost:8000` (interactive docs at `http://localhost:8000/docs`)
 * Qdrant dashboard: `http://localhost:6333/dashboard`
+
+### Without Docker: Qdrant Cloud
+
+A free Qdrant Cloud cluster (1 GB) can hold the collection `/ask` searches. Put its URL and API key in `.env` as
+`QDRANT_CLOUD_URL` and `QDRANT_API_KEY`, then copy the local index once, from `backend/` with the local Qdrant running:
+
+```bash
+python -m scripts.push_to_cloud           # safe to rerun: skips chunks already there, then checks the copy
+```
+
+From then on `start.cmd` skips Docker. A collection that is not in the cloud (the other ablation rows) is still
+searched locally. Free clusters are suspended after a week without use and deleted after four, so keep the local index.
+
+### Without the local embedding model: Cloudflare Workers AI
+
+Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in `.env` (dashboard -> Workers AI -> Use REST API) and questions
+are embedded by Cloudflare's hosted bge-m3. Its vectors match the local model's (cosine >= 0.9999 on the 50 tuning
+questions, same top 5 for all of them), so the index is unchanged. The question text is sent to Cloudflare. Configs
+with a reranker, such as `06_contextual_prefix`, still load that model locally; the default `08_fast_dense_filter` does not.
 
 ## Asking a Question
 

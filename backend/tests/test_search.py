@@ -17,7 +17,7 @@ def indexed(tmp_path, monkeypatch):
     cache, vecs = filled_cache(tmp_path, chunks)
     create_collection(client, collection_name("fixed_800_100"))
     index_chunks(client, collection_name("fixed_800_100"), chunks, cache)
-    monkeypatch.setattr(search, "_client", lambda: client)
+    monkeypatch.setattr(search, "_client", lambda _collection: client)
     # question "3 ..." -> chunk 3's vector, so dense search puts chunk 3 first
     monkeypatch.setattr(search, "_query_vector", lambda q: tuple(vecs[int(q.split()[0])].tolist()))
     return chunks
