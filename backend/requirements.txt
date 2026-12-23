@@ -1,0 +1,13 @@
+# What the hosted backend (Vercel) needs: questions are embedded by Cloudflare and searched in Qdrant Cloud, so no
+# torch or transformers. Versions are the ones it is tested with locally; environment.yml is the full setup.
+fastapi==0.167.0
+httpx==0.29.0
+langchain-core==1.9.4
+langchain-openai==1.8.9
+langgraph==1.3.2
+numpy==2.4.6
+openai==3.68.0
+pymupdf==2.2
+python-dotenv==1.2.4
+pyyaml==6.0.4
+qdrant-client==1.13.3

@@ -24,7 +24,7 @@ from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedR
 
 from app import config, progress
 from app.agent import run_agent
-from app.api import filings
+from app.api import filings, usage
 from app.llm.answer import answer
 from app.llm.client import LLMConfigError, complete
 from app.llm.providers import describe, model_name
@@ -32,7 +32,7 @@ from app.retrieval.embed import EmbeddingServiceError
 from app.retrieval.search import retrieve
 
 PING_PROMPT = "Reply with exactly one word: pong"
-CONFIGS_DIR = config.REPO_ROOT / "backend" / "eval" / "configs"
+CONFIGS_DIR = config.BACKEND_DIR / "eval" / "configs"
 # Retrieval + LLM settings /ask uses by default. 08 = row 6's chunks with dense search + filter, no reranker:
 # retrieval ~0.2 s instead of ~20-45 s on a laptop CPU, tune Recall@5 0.47 (row 4: 0.43, row 6: 0.49).
 # Pass "config": "06_contextual_prefix" in a request (or set ASK_CONFIG) for the reranked setting.
@@ -41,8 +41,9 @@ _CONFIG_NAME = re.compile(r"^[\w-]+$")
 log = logging.getLogger(__name__)
 WARMUP_WAIT_S = 180  # longest a question waits for the warm-up before loading the models itself
 # Most questions a day (UTC) the server answers, for a public deployment on one free LLM key.
-# 0 (the default) = no limit. Counted per question, before any LLM call; agent mode counts as one.
-DAILY_QUESTION_LIMIT = int(os.getenv("DAILY_QUESTION_LIMIT", "0"))
+# 0 = no limit, the default except on a public server (80). Counted per question, before any LLM call;
+# agent mode counts as one.
+DAILY_QUESTION_LIMIT = int(os.getenv("DAILY_QUESTION_LIMIT") or ("80" if config.PUBLIC else "0"))
 _daily = {"day": None, "count": 0}
 _daily_lock = threading.Lock()
 
@@ -207,16 +208,23 @@ def count_question(limit: int | None = None) -> None:
     if limit <= 0:
         return
     today = time.strftime("%Y-%m-%d", time.gmtime())
-    with _daily_lock:
-        if _daily["day"] != today:
-            _daily["day"], _daily["count"] = today, 0
-        if _daily["count"] >= limit:
-            raise HTTPException(status_code=429, detail=f"This demo answers {limit} questions a day and has "
-                                                        "reached that limit. Try again tomorrow (UTC).")
-        _daily["count"] += 1
+    if config.QDRANT_CLOUD_URL:  # several servers can run at once, so they share one count
+        with upstream_errors():
+            count = usage.add_question(today)
+    else:
+        with _daily_lock:
+            if _daily["day"] != today:
+                _daily["day"], _daily["count"] = today, 0
+            _daily["count"] += 1
+            count = _daily["count"]
+    if count > limit:
+        raise HTTPException(status_code=429, detail=f"This demo answers {limit} questions a day and has "
+                                                    "reached that limit. Try again tomorrow (UTC).")
 
 
 def load_ask_config(name: str) -> dict:
+    if config.PUBLIC and name != ASK_CONFIG:  # other configs load a 2.3 GB reranker or need the local index
+        raise HTTPException(status_code=400, detail="This server only answers with its default config.")
     path = CONFIGS_DIR / f"{name}.yaml"
     if not _CONFIG_NAME.match(name) or not path.exists():
         available = sorted(p.stem for p in CONFIGS_DIR.glob("*.yaml"))
@@ -238,6 +246,8 @@ def health() -> HealthResponse:
 @app.get("/llm/test", response_model=LLMTestResponse)
 def llm_test() -> LLMTestResponse:
     """Check the LLM is reachable: sends one tiny prompt to the configured provider, never from the cache."""
+    if config.PUBLIC:  # every call costs tokens, outside the daily limit
+        raise HTTPException(status_code=404, detail="Not Found")
     with upstream_errors():
         result = complete(PING_PROMPT, use_cache=False)
     return LLMTestResponse(reachable=True, model=result.model, reply=result.text, latency_ms=result.latency_ms)

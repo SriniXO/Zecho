@@ -13,12 +13,12 @@ import hashlib
 import json
 from functools import lru_cache
 
-from app.config import REPO_ROOT
+from app import config
 
 MODEL_NAME = "BAAI/bge-reranker-v2-m3"
 MODEL_REVISION = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"  # pinned
 MAX_LENGTH = 1024  # question + an 800-token chunk fit
-CACHE_DIR = REPO_ROOT / ".cache" / "rerank"
+CACHE_DIR = config.CACHE_DIR / "rerank"
 
 
 def _hash(*parts: str) -> str:

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
+  "regions": ["fra1"],
+  "buildCommand": "python -m scripts.fetch_metadata",
+  "functions": {
+    "index.py": { "maxDuration": 300, "excludeFiles": "{tests,notebooks,eval/results}/**" }
+  }
+}

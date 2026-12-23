@@ -1,5 +1,36 @@
 # Hosting Zecho
 
+There are two ways to host the backend. The page is on **Vercel** in both.
+
+- **All on Vercel, free (branch `migrate-online`)**: the section just below. Search, question embeddings and the PDFs
+  are hosted services, so the backend is small enough for a Vercel function.
+- **Backend on AWS EC2**: the rest of this page.
+
+## Free setup: two Vercel projects
+
+| Project | Root directory | What it runs |
+|---|---|---|
+| `zecho-backend` | `backend` | FastAPI (`index.py`, Python 3.12, `requirements.txt` without torch), in Frankfurt next to Qdrant Cloud |
+| `zecho` | `frontend` | the React page; `frontend/vercel.json` forwards `/api/*` to `zecho-backend.vercel.app` |
+
+Environment variables of `zecho-backend` (Production and Preview); the page needs none:
+
+| Name | Value |
+|---|---|
+| `QDRANT_CLOUD_URL`, `QDRANT_API_KEY` | the Qdrant Cloud cluster, filled with `python -m scripts.push_to_cloud` |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Workers AI, embeds the questions |
+| `DATA_REPO`, `HF_TOKEN` | the private Hugging Face dataset with `pdfs/`, `processed/documents.jsonl` and `raw/financebench_document_information.jsonl`, and a **read** token for it |
+| `GROQ_API_KEY`, `LLM_MODEL` | the LLM |
+| `DAILY_QUESTION_LIMIT` | optional; 80 questions a day (UTC) if not set. Counted in Qdrant Cloud |
+
+The build downloads the two metadata files (`scripts/fetch_metadata.py`); a PDF is downloaded the first time one of its
+pages is opened. On Vercel `/llm/test` is off and `/ask` only accepts the default config. If the backend gets another
+address, change it in `frontend/vercel.json`.
+
+---
+
+# Backend on AWS EC2
+
 The page runs on **Vercel**; the backend (FastAPI + bge-m3 + Qdrant + the PDFs) runs on an **AWS EC2** server,
 because Vercel functions cannot hold a 2.3 GB model or a database. Vercel forwards `/api/*` to the server
 (`frontend/vercel.json`), so the page code is the same as locally.
@@ -51,7 +82,7 @@ python -m scripts.prepare_deploy --out D:/ledgertrace/deploy --upload-data --dat
 
 ## 2. Page on Vercel (once)
 
-1. Put the backend's name in `frontend/vercel.json` (replace `BACKEND-DOMAIN`, e.g. `13-233-10-5.sslip.io`),
+1. Put the backend's name in `frontend/vercel.json` (replace `zecho-backend.vercel.app`, e.g. `13-233-10-5.sslip.io`),
    commit and push.
 2. vercel.com -> Add New -> Project -> import the GitHub repo -> **Root Directory: `frontend`** (framework Vite
    is detected) -> Deploy. You get `https://<project>.vercel.app`.

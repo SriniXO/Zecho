@@ -6,10 +6,18 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = BACKEND_DIR.parent
 load_dotenv(REPO_ROOT / ".env")
 
-DATA_DIR = REPO_ROOT / "data"
+# On Vercel only backend/ is deployed, and only the temp folder can be written to. The build puts the filing
+# metadata in backend/data (scripts/fetch_metadata.py).
+ON_VERCEL = bool(os.getenv("VERCEL"))
+# A server anyone can reach: no /llm/test, only the default retrieval config, and a daily question limit.
+PUBLIC = ON_VERCEL or os.getenv("PUBLIC_DEMO", "0") == "1"
+
+DATA_DIR = (BACKEND_DIR if ON_VERCEL else REPO_ROOT) / "data"
+CACHE_DIR = Path(tempfile.gettempdir()) / "zecho_cache" if ON_VERCEL else REPO_ROOT / ".cache"
 RAW_DIR = DATA_DIR / "raw"
 PDF_DIR = DATA_DIR / "pdfs"
 SPLITS_DIR = DATA_DIR / "splits"
@@ -41,4 +49,4 @@ PDF_CACHE_DIR = Path(tempfile.gettempdir()) / "zecho_pdfs"
 # LLM: any OpenAI-compatible provider (Groq, Nebius, OpenAI, OpenRouter, ...). Each team member uses their
 # own key in their own .env (LLM_API_KEY, LLM_PROVIDER, LLM_BASE_URL, LLM_MODEL): see app/llm/providers.py.
 LLM_MAX_RETRIES = int(os.getenv("LLM_MAX_RETRIES", "5"))  # retries with backoff on HTTP 429 / 5xx
-LLM_CACHE_DIR = REPO_ROOT / ".cache" / "llm"  # one JSON file per (model, prompt, settings)
+LLM_CACHE_DIR = CACHE_DIR / "llm"  # one JSON file per (model, prompt, settings)

@@ -1,0 +1,10 @@
+.env*
+.vercel
+__pycache__
+.pytest_cache
+.cache
+tests
+notebooks
+eval/results
+environment.yml
+/data

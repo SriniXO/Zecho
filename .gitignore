@@ -22,4 +22,8 @@ qdrant_storage/
 # Downloaded and generated data (re-create with backend/scripts); splits are committed
 data/raw/
 data/processed/
+backend/data/
+
+# Vercel project link
+.vercel/
 *.part
