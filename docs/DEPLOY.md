@@ -11,7 +11,7 @@ There are two ways to host the backend. The page is on **Vercel** in both.
 | Project | Root directory | What it runs |
 |---|---|---|
 | `zecho-backend` | `backend` | FastAPI (`index.py`, Python 3.12, `requirements.txt` without torch), in Frankfurt next to Qdrant Cloud |
-| `zecho` | `frontend` | the React page; `frontend/vercel.json` forwards `/api/*` to `zecho-backend.vercel.app` |
+| `zecho` | `frontend` | the React page, at `zecho-sandy.vercel.app` (`zecho.vercel.app` was taken); `frontend/vercel.json` forwards `/api/*` to `zecho-backend.vercel.app` |
 
 Environment variables of `zecho-backend` (Production and Preview); the page needs none:
 
