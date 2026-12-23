@@ -382,11 +382,8 @@ export default function App() {
             type="button"
             onClick={startOver}
             title="New question"
-            className="flex items-center gap-2 text-[17px] leading-6 font-semibold tracking-tight text-ink"
+            className="text-[17px] leading-6 font-semibold tracking-tight text-ink"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-ink text-[13px] font-bold text-paper">
-              Z
-            </span>
             Zecho
           </button>
           <span className="text-ui text-muted">SEC filing research</span>
@@ -400,7 +397,7 @@ export default function App() {
       <div className="app-body flex min-h-0 flex-1 flex-col">
       {empty ? (
         <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-3xl px-6 pt-20 pb-16 sm:pt-28">
+          <div className="mx-auto max-w-3xl px-6 pt-8 pb-16 sm:pt-12">
             <h1 className="font-display text-[34px] leading-[40px] font-semibold tracking-[-0.025em] text-ink sm:text-[40px] sm:leading-[46px]">
               Ask a filing a question.
             </h1>
