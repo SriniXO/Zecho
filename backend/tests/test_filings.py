@@ -139,3 +139,19 @@ def test_failed_download_is_502_without_the_token(hosted, reply):
     hosted(reply)
     r = TestClient(main.app).get(f"/filings/{JNJ}")
     assert r.status_code == 502 and "secret-token" not in r.text
+
+
+def test_on_vercel_the_pdf_comes_from_a_temporary_link(hosted, monkeypatch):
+    monkeypatch.setattr(config, "ON_VERCEL", True)
+    calls = hosted(httpx.Response(302, headers={"location": "https://files.example/x.pdf?Signature=abc"}))
+    api = TestClient(main.app)
+    r = api.get(f"/filings/{JNJ}/pdf", follow_redirects=False)
+    assert r.status_code == 302 and r.headers["location"] == "https://files.example/x.pdf?Signature=abc"
+    assert "secret-token" not in str(r.headers) and r.headers["cache-control"] == "no-store"
+    assert api.get("/filings/nope_2020_10K/pdf", follow_redirects=False).status_code == 404 and len(calls) == 1
+
+
+def test_on_vercel_the_file_is_sent_when_there_is_no_link(hosted, monkeypatch):
+    monkeypatch.setattr(config, "ON_VERCEL", True)
+    hosted(httpx.Response(200, content=b"%PDF-1.7 fake"))
+    assert TestClient(main.app).get(f"/filings/{JNJ}/pdf").content == b"%PDF-1.7 fake"

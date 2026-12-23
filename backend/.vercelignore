@@ -8,3 +8,5 @@ notebooks
 eval/results
 environment.yml
 /data
+# Only test settings; with it present Vercel skips requirements.txt
+pyproject.toml

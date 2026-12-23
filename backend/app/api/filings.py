@@ -54,6 +54,23 @@ def _documents() -> dict[str, dict]:
 
 def pdf_path(doc_name: str) -> Path:
     """The filing's PDF, downloaded from DATA_REPO if it is not here; FilingNotFound for unknown or unsafe names."""
+    return _local_pdf(doc_name) or _download(doc_name)
+
+
+def pdf_link(doc_name: str) -> str | None:
+    """A temporary direct link to a PDF that is not on this server, or None to send the file itself.
+
+    Vercel cannot reliably send a file over ~4.5 MB, so the browser gets it from Hugging Face's file storage. The
+    link works for that one file, for about an hour, and does not hold our token.
+    """
+    if _local_pdf(doc_name):
+        return None
+    link = _request(_pdf_url(doc_name), doc_name, follow_redirects=False).headers.get("location", "")
+    return link if link.startswith("https://") else None
+
+
+def _local_pdf(doc_name: str) -> Path | None:
+    """The PDF in PDF_DIR, None if DATA_REPO has it instead; FilingNotFound for unknown or unsafe names."""
     path = config.PDF_DIR / f"{doc_name}.pdf"
     if not _DOC_NAME.match(doc_name) or path.resolve().parent != config.PDF_DIR.resolve():
         raise FilingNotFound(doc_name)
@@ -61,7 +78,11 @@ def pdf_path(doc_name: str) -> Path:
         return path
     if not config.DATA_REPO or doc_name not in _documents():
         raise FilingNotFound(doc_name)
-    return _download(doc_name)
+    return None
+
+
+def _pdf_url(doc_name: str) -> str:
+    return f"https://huggingface.co/datasets/{config.DATA_REPO}/resolve/main/pdfs/{doc_name}.pdf"
 
 
 def _download(doc_name: str) -> Path:
@@ -69,7 +90,7 @@ def _download(doc_name: str) -> Path:
     with _DOWNLOAD_LOCK:
         if path.exists():
             return path
-        data = _fetch(f"https://huggingface.co/datasets/{config.DATA_REPO}/resolve/main/pdfs/{doc_name}.pdf", doc_name)
+        data = _fetch(_pdf_url(doc_name), doc_name)
         path.parent.mkdir(parents=True, exist_ok=True)
         part = path.with_suffix(f".{uuid.uuid4().hex}.part")  # never leave half a PDF under the real name
         part.write_bytes(data)
@@ -77,12 +98,16 @@ def _download(doc_name: str) -> Path:
     return path
 
 
-def _fetch(url: str, doc_name: str) -> bytes:
+def _request(url: str, doc_name: str, follow_redirects: bool) -> httpx.Response:
     headers = {"Authorization": f"Bearer {config.HF_TOKEN}"} if config.HF_TOKEN else {}
     try:  # httpx drops the token when Hugging Face redirects to its file storage
-        resp = httpx.get(url, headers=headers, timeout=30, follow_redirects=True)
+        return httpx.get(url, headers=headers, timeout=30, follow_redirects=follow_redirects)
     except httpx.HTTPError as exc:
         raise FilingUnavailable(f"Could not download {doc_name} ({type(exc).__name__}); try again.") from exc
+
+
+def _fetch(url: str, doc_name: str) -> bytes:
+    resp = _request(url, doc_name, follow_redirects=True)
     if resp.status_code == 404 and config.HF_TOKEN:
         raise FilingNotFound(doc_name)
     if resp.status_code != 200 or not resp.content.startswith(b"%PDF"):

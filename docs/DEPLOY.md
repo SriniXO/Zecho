@@ -24,7 +24,7 @@ Environment variables of `zecho-backend` (Production and Preview); the page need
 | `DAILY_QUESTION_LIMIT` | optional; 80 questions a day (UTC) if not set. Counted in Qdrant Cloud |
 
 The build downloads the two metadata files (`scripts/fetch_metadata.py`); a PDF is downloaded the first time one of its
-pages is opened. On Vercel `/llm/test` is off and `/ask` only accepts the default config. If the backend gets another
+pages is opened, and "open PDF" sends the browser to a temporary Hugging Face link (Vercel stalls on files over ~5 MB). On Vercel `/llm/test` is off and `/ask` only accepts the default config. If the backend gets another
 address, change it in `frontend/vercel.json`.
 
 ---

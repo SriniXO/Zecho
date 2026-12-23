@@ -18,7 +18,7 @@ from contextlib import asynccontextmanager, contextmanager
 import openai
 import yaml
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
@@ -393,9 +393,11 @@ def filing(doc_name: str) -> FilingResponse:
 
 
 @app.get("/filings/{doc_name}/pdf")
-def filing_pdf(doc_name: str) -> FileResponse:
+def filing_pdf(doc_name: str) -> Response:
     """The filing's PDF, shown in the browser (open it at a page with #page=N)."""
     with filing_errors():
+        if config.ON_VERCEL and (link := filings.pdf_link(doc_name)):
+            return RedirectResponse(link, status_code=302, headers={"Cache-Control": "no-store"})
         path = filings.pdf_path(doc_name)
     return FileResponse(path, media_type="application/pdf", content_disposition_type="inline",
                         filename=path.name)
