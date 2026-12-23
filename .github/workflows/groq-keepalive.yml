@@ -1,0 +1,42 @@
+# Sends one tiny chat request to Groq every day, so the API key is used daily.
+# The run fails (and GitHub notifies you) if the key or the model stops working.
+# Needs the repository secret GROQ_API_KEY (Settings > Secrets and variables > Actions).
+name: Groq keep-alive
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # daily at 03:17 UTC (08:47 IST)
+  workflow_dispatch: # "Run workflow" button, for testing
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call Groq
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          MODEL: openai/gpt-oss-20b # same model as backend/eval/configs
+        run: |
+          if [ -z "$GROQ_API_KEY" ]; then
+            echo "::error::Repository secret GROQ_API_KEY is not set"
+            exit 1
+          fi
+
+          # --retry covers timeouts, HTTP 429 and 5xx
+          status=$(curl -sS --max-time 30 --retry 3 --retry-delay 15 \
+            -o response.json -w '%{http_code}' \
+            https://api.groq.com/openai/v1/chat/completions \
+            -H "Authorization: Bearer $GROQ_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"model\": \"$MODEL\", \"messages\": [{\"role\": \"user\", \"content\": \"ping\"}], \"max_completion_tokens\": 20}")
+
+          # Log only the status and error code: full error messages can name the Groq organization
+          if [ "$status" != "200" ]; then
+            code=$(jq -r '.error.code // "unknown"' response.json 2>/dev/null || echo unknown)
+            echo "::error::Groq returned HTTP $status ($code)"
+            exit 1
+          fi
+          echo "Groq key is working (HTTP $status, $MODEL)"
