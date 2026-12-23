@@ -1,5 +1,6 @@
 """Citation viewer: filing labels, passage finding, and the /filings endpoints."""
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -91,3 +92,50 @@ def test_filing_endpoints_on_a_real_8k():
     pdf = client.get(f"/filings/{JNJ}/pdf")
     assert pdf.status_code == 200 and pdf.headers["content-type"] == "application/pdf"
     assert pdf.headers["content-disposition"].startswith("inline")
+
+
+# --- PDFs that are not on this computer come from DATA_REPO ---
+
+@pytest.fixture
+def hosted(monkeypatch, tmp_path):
+    """No local PDFs, a dataset set up, and ``reply`` answering the download; returns the requests made."""
+    monkeypatch.setattr(config, "PDF_DIR", tmp_path / "pdfs")
+    monkeypatch.setattr(config, "PDF_CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setattr(config, "DATA_REPO", "someone/zecho-data")
+    monkeypatch.setattr(config, "HF_TOKEN", "secret-token")
+    monkeypatch.setattr(filings, "_documents", lambda: {JNJ: {}})
+    calls = []
+
+    def setup(reply):
+        def get(url, headers, **_):
+            calls.append((url, headers))
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+        monkeypatch.setattr(filings.httpx, "get", get)
+        return calls
+    return setup
+
+
+def test_missing_pdf_is_downloaded_once(hosted):
+    calls = hosted(httpx.Response(200, content=b"%PDF-1.7 fake"))
+    path = filings.pdf_path(JNJ)
+    assert path.read_bytes() == b"%PDF-1.7 fake" and filings.pdf_path(JNJ) == path
+    assert calls == [(f"https://huggingface.co/datasets/someone/zecho-data/resolve/main/pdfs/{JNJ}.pdf",
+                      {"Authorization": "Bearer secret-token"})]
+    assert [p.name for p in path.parent.iterdir()] == [path.name]  # no partial file left
+
+
+@pytest.mark.parametrize("name", ["../secrets", "nope_2020_10K"])
+def test_unknown_names_are_never_requested(hosted, name):
+    calls = hosted(httpx.Response(200, content=b"%PDF"))
+    with pytest.raises(filings.FilingNotFound):
+        filings.pdf_path(name)
+    assert not calls
+
+
+@pytest.mark.parametrize("reply", [httpx.Response(401), httpx.Response(200, content=b"<html>"), httpx.ConnectTimeout("x")])
+def test_failed_download_is_502_without_the_token(hosted, reply):
+    hosted(reply)
+    r = TestClient(main.app).get(f"/filings/{JNJ}")
+    assert r.status_code == 502 and "secret-token" not in r.text

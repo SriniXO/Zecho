@@ -11,6 +11,6 @@ from app import config  # noqa: E402
 
 @pytest.fixture(autouse=True)
 def no_cloud_services(monkeypatch):
-    """Tests never reach Qdrant Cloud or Cloudflare, whatever the developer's own .env sets."""
-    for name in ("QDRANT_CLOUD_URL", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"):
+    """Tests never reach Qdrant Cloud, Cloudflare or Hugging Face, whatever the developer's own .env sets."""
+    for name in ("QDRANT_CLOUD_URL", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "DATA_REPO", "HF_TOKEN"):
         monkeypatch.setattr(config, name, "")

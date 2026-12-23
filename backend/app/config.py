@@ -1,6 +1,7 @@
 """Project paths and settings loaded from the environment."""
 
 import os
+import tempfile
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -30,6 +31,12 @@ QDRANT_API_KEY = os.getenv("QDRANT_API_KEY", "").strip() or None
 # as ours) and the 2.3 GB model is not loaded here. Chunks are always embedded with the local, pinned model.
 CLOUDFLARE_ACCOUNT_ID = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
 CLOUDFLARE_API_TOKEN = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
+
+# Optional private Hugging Face dataset with the filings (pdfs/{doc_name}.pdf). A PDF that is not in PDF_DIR is
+# downloaded from it when its page is first opened, so a server does not have to hold all 84.
+DATA_REPO = os.getenv("DATA_REPO", "").strip()  # e.g. your-name/zecho-data
+HF_TOKEN = os.getenv("HF_TOKEN", "").strip()  # a read token is enough
+PDF_CACHE_DIR = Path(tempfile.gettempdir()) / "zecho_pdfs"
 
 # LLM: any OpenAI-compatible provider (Groq, Nebius, OpenAI, OpenRouter, ...). Each team member uses their
 # own key in their own .env (LLM_API_KEY, LLM_PROVIDER, LLM_BASE_URL, LLM_MODEL): see app/llm/providers.py.

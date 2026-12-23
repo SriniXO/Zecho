@@ -370,6 +370,8 @@ def filing_errors():
         yield
     except filings.FilingNotFound as exc:
         raise HTTPException(status_code=404, detail=f"filing or page not found: {exc}") from exc
+    except filings.FilingUnavailable as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
 @app.get("/filings/{doc_name}", response_model=FilingResponse)

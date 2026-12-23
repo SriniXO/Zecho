@@ -16,9 +16,11 @@ import datetime as dt
 import functools
 import re
 import threading
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
+import httpx
 import pymupdf
 
 from app import config
@@ -30,11 +32,16 @@ FORMS = {"10-K": "Form 10-K", "10-Q": "Form 10-Q", "8-K": "Form 8-K", "EARNINGS"
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
           "November", "December"]
 _DOC_NAME = re.compile(r"^[A-Za-z0-9][\w.&-]*$")
+_DOWNLOAD_LOCK = threading.Lock()  # one download at a time, so a PDF is never fetched twice
 _LOCK = threading.Lock()  # PyMuPDF documents are not thread-safe; FastAPI runs sync routes in a pool
 
 
 class FilingNotFound(LookupError):
     pass
+
+
+class FilingUnavailable(RuntimeError):
+    """The filing exists but its PDF could not be downloaded; the message is safe to show."""
 
 
 @functools.lru_cache(maxsize=1)
@@ -46,11 +53,41 @@ def _documents() -> dict[str, dict]:
 
 
 def pdf_path(doc_name: str) -> Path:
-    """The filing's PDF; FilingNotFound for unknown or unsafe names."""
+    """The filing's PDF, downloaded from DATA_REPO if it is not here; FilingNotFound for unknown or unsafe names."""
     path = config.PDF_DIR / f"{doc_name}.pdf"
-    if not _DOC_NAME.match(doc_name) or path.resolve().parent != config.PDF_DIR.resolve() or not path.exists():
+    if not _DOC_NAME.match(doc_name) or path.resolve().parent != config.PDF_DIR.resolve():
         raise FilingNotFound(doc_name)
+    if path.exists():
+        return path
+    if not config.DATA_REPO or doc_name not in _documents():
+        raise FilingNotFound(doc_name)
+    return _download(doc_name)
+
+
+def _download(doc_name: str) -> Path:
+    path = config.PDF_CACHE_DIR / f"{doc_name}.pdf"
+    with _DOWNLOAD_LOCK:
+        if path.exists():
+            return path
+        data = _fetch(f"https://huggingface.co/datasets/{config.DATA_REPO}/resolve/main/pdfs/{doc_name}.pdf", doc_name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        part = path.with_suffix(f".{uuid.uuid4().hex}.part")  # never leave half a PDF under the real name
+        part.write_bytes(data)
+        part.replace(path)
     return path
+
+
+def _fetch(url: str, doc_name: str) -> bytes:
+    headers = {"Authorization": f"Bearer {config.HF_TOKEN}"} if config.HF_TOKEN else {}
+    try:  # httpx drops the token when Hugging Face redirects to its file storage
+        resp = httpx.get(url, headers=headers, timeout=30, follow_redirects=True)
+    except httpx.HTTPError as exc:
+        raise FilingUnavailable(f"Could not download {doc_name} ({type(exc).__name__}); try again.") from exc
+    if resp.status_code == 404 and config.HF_TOKEN:
+        raise FilingNotFound(doc_name)
+    if resp.status_code != 200 or not resp.content.startswith(b"%PDF"):
+        raise FilingUnavailable(f"Could not download {doc_name} (HTTP {resp.status_code}); check DATA_REPO and HF_TOKEN.")
+    return resp.content
 
 
 @functools.lru_cache(maxsize=8)
@@ -94,6 +131,7 @@ def filing_info(doc_name: str, *, with_pages: bool = True) -> dict:
 
 @functools.lru_cache(maxsize=64)
 def render_page(doc_name: str, page: int, scale: float = 2.0) -> bytes:
+    pdf_path(doc_name)  # a download must not hold the lock
     with _LOCK:
         return _page(doc_name, page).get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False).tobytes("png")
 
@@ -275,6 +313,7 @@ def line_boxes(span: list[_Word], pad: float = 1.5) -> list[list[float]]:
 
 def find_passage(doc_name: str, page: int, claim: str, question: str = "") -> dict:
     """{width, height, boxes, text} for the passage on ``page`` that best supports ``claim``."""
+    pdf_path(doc_name)
     with _LOCK:
         p = _page(doc_name, page)
         raw = p.get_text("words")
