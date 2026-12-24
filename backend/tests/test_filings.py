@@ -58,6 +58,7 @@ def test_no_highlight_when_the_number_is_not_on_the_page():
     assert best_span(words, "Gross margin is not relevant for a bank [1].") == []
 
 
+@pytest.mark.skipif(not config.DOCUMENTS_FILE.exists(), reason="run scripts.download_data first")
 def test_labels():
     info = filings.filing_info(JNJ, with_pages=False)
     assert (info["company"], info["form"], info["date"], info["date_short"]) == \

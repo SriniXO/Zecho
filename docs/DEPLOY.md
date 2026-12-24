@@ -27,6 +27,27 @@ The build downloads the two metadata files (`scripts/fetch_metadata.py`); a PDF 
 pages is opened, and "open PDF" sends the browser to a temporary Hugging Face link (Vercel stalls on files over ~5 MB). On Vercel `/llm/test` is off and `/ask` only accepts the default config. If the backend gets another
 address, change it in `frontend/vercel.json`.
 
+### Automatic deploys
+
+Every push to `migrate-online` runs `.github/workflows/deploy.yml`: backend tests, page lint and build, then both
+projects are deployed. A failed check stops the deploy and the live site stays as it was. Results: the repository's
+**Actions** tab.
+
+No Vercel key is stored on GitHub. A Vercel CLI OIDC policy on the Vercel team accepts only this repository and branch,
+and only deploys these two projects. It was created once with:
+
+```
+vercel oidc-policies create --name zecho-github-deploy \
+  --issuer https://token.actions.githubusercontent.com \
+  --claim aud=https://github.com/SriniXO --claim repository=SriniXO/Zecho \
+  --claim ref=refs/heads/migrate-online \
+  --command deploy --project zecho-backend,zecho
+```
+
+The workflow names the Vercel team by its ID, which is not a secret.
+
+To deploy from another branch later (e.g. `main`), change the branch in the workflow and in the policy's `ref`.
+
 ---
 
 # Backend on AWS EC2
